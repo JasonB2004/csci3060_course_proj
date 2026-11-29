@@ -1,0 +1,136 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- python3
+rootdir: .../csci3060_course_proj/phase5
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 110 items
+
+tests/test_data_files.py::TestUserAccountsFile::test_ua1_init_stores_path PASSED [  0%]
+tests/test_data_files.py::TestUserAccountsFile::test_ua2_read_returns_users_keyed_by_name PASSED [  1%]
+tests/test_data_files.py::TestUserAccountsFile::test_ua3_read_bad_credit_raises PASSED [  2%]
+tests/test_data_files.py::TestUserAccountsFile::test_ua4_write_uses_28_character_lines PASSED [  3%]
+tests/test_data_files.py::TestAvailableGamesFile::test_ag1_init_stores_path PASSED [  4%]
+tests/test_data_files.py::TestAvailableGamesFile::test_ag2_read_returns_games_in_order PASSED [  5%]
+tests/test_data_files.py::TestAvailableGamesFile::test_ag3_write_uses_49_character_lines PASSED [  6%]
+tests/test_data_files.py::TestAvailableGamesFile::test_ag4_read_game_named_end_something PASSED [  7%]
+tests/test_data_files.py::TestGameCollectionFile::test_gc1_init_stores_path PASSED [  8%]
+tests/test_data_files.py::TestGameCollectionFile::test_gc2_read_returns_entries PASSED [  9%]
+tests/test_data_files.py::TestGameCollectionFile::test_gc3_write_uses_42_character_lines PASSED [ 10%]
+tests/test_data_files.py::TestTransactionFileInit::test_tf1_init_stores_path PASSED [ 10%]
+tests/test_data_files.py::TestParseTransaction::test_px1_user_line_code PASSED [ 11%]
+tests/test_data_files.py::TestParseTransaction::test_px2_refund_line PASSED [ 12%]
+tests/test_data_files.py::TestParseTransaction::test_px3_sell_line PASSED [ 13%]
+tests/test_data_files.py::TestParseTransaction::test_px4_buy_line PASSED [ 14%]
+tests/test_data_files.py::TestParseTransaction::test_px5_unknown_code_raises PASSED [ 15%]
+tests/test_data_files.py::TestParseTransaction::test_px6_bad_amount_raises PASSED [ 16%]
+tests/test_file_format.py::TestBackEndInputErrorInit::test_be1_stores_description_and_file_path PASSED [ 17%]
+tests/test_file_format.py::TestSplitFields::test_sf1_cuts_and_trims_each_field PASSED [ 18%]
+tests/test_file_format.py::TestSplitFields::test_sf2_short_line_gives_empty_trailing_fields PASSED [ 19%]
+tests/test_file_format.py::TestLineWidth::test_lw1_counts_one_separator_between_fields PASSED [ 20%]
+tests/test_file_format.py::TestPadText::test_pt1_short_text_is_padded PASSED [ 20%]
+tests/test_file_format.py::TestPadText::test_pt2_long_text_is_cut PASSED [ 21%]
+tests/test_file_format.py::TestFormatMoney::test_fm1_zero_padded_two_decimals PASSED [ 22%]
+tests/test_file_format.py::TestFormatMoney::test_fm2_price_field PASSED  [ 23%]
+tests/test_file_format.py::TestParseMoney::test_pm1_valid_number PASSED  [ 24%]
+tests/test_file_format.py::TestParseMoney::test_pm2_invalid_number_raises PASSED [ 25%]
+tests/test_file_format.py::TestReadLines::test_rl1_reads_lines_without_endings PASSED [ 26%]
+tests/test_file_format.py::TestReadLines::test_rl2_missing_file_raises PASSED [ 27%]
+tests/test_file_format.py::TestReadRecordLines::test_rr1_stops_at_padded_end_line PASSED [ 28%]
+tests/test_file_format.py::TestReadRecordLines::test_rr2_bare_end_line PASSED [ 29%]
+tests/test_file_format.py::TestReadRecordLines::test_rr3_end_line_with_empty_money_field PASSED [ 30%]
+tests/test_file_format.py::TestReadRecordLines::test_rr4_missing_end_raises PASSED [ 30%]
+tests/test_file_format.py::TestReadRecordLines::test_rr5_game_name_starting_with_end_is_a_record PASSED [ 31%]
+tests/test_file_format.py::TestWriteRecordLines::test_wr1_writes_lines_then_padded_end PASSED [ 32%]
+tests/test_file_format.py::TestWriteRecordLines::test_wr2_no_records_writes_only_end PASSED [ 33%]
+tests/test_main.py::TestMain::test_mn1_wrong_argument_count PASSED       [ 34%]
+tests/test_main.py::TestMain::test_mn2_fatal_input_error PASSED          [ 35%]
+tests/test_main.py::TestMain::test_mn3_sample_day_matches_expected_files PASSED [ 36%]
+tests/test_main.py::TestMain::test_mn4_buy_from_seller_deleted_earlier_does_not_crash PASSED [ 37%]
+tests/test_main.py::TestMain::test_mn5_transactions_after_last_00_are_fatal PASSED [ 38%]
+tests/test_main.py::TestMain::test_mn6_runs_as_a_script PASSED           [ 39%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p01_empty_file PASSED [ 40%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p02_one_blank_line PASSED [ 40%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p03_one_transaction_no_00 PASSED [ 41%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p04_one_00_line PASSED [ 42%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p05_blank_blank PASSED [ 43%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p06_blank_then_transaction PASSED [ 44%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p07_blank_then_00 PASSED [ 45%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p08_transaction_then_blank PASSED [ 46%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p09_two_transactions_no_00 PASSED [ 47%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p10_transaction_then_00 PASSED [ 48%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p11_00_then_blank PASSED [ 49%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p12_00_then_transaction PASSED [ 50%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p13_two_00_lines PASSED [ 50%]
+tests/test_path_coverage_transaction_file_read.py::TestTransactionFileReadPathCoverage::test_p14_unknown_code_stops_reading PASSED [ 51%]
+tests/test_records.py::TestUserInit::test_u1_stores_fields PASSED        [ 52%]
+tests/test_records.py::TestGameInit::test_g1_stores_fields PASSED        [ 53%]
+tests/test_records.py::TestCollectionEntryInit::test_ce1_stores_fields PASSED [ 54%]
+tests/test_records.py::TestTransactionInit::test_t1_code_and_line_kept_other_fields_empty PASSED [ 55%]
+tests/test_records.py::TestSessionInit::test_s1_actor_type_comes_from_closing_00_line PASSED [ 56%]
+tests/test_transaction_processor.py::TestInit::test_tp1_stores_data_and_builds_code_table PASSED [ 57%]
+tests/test_transaction_processor.py::TestProcessSessions::test_ps1_sessions_processed_in_order PASSED [ 58%]
+tests/test_transaction_processor.py::TestProcessSessions::test_ps2_no_sessions PASSED [ 59%]
+tests/test_transaction_processor.py::TestProcessSession::test_pss1_sets_actor_then_applies_each PASSED [ 60%]
+tests/test_transaction_processor.py::TestApply::test_ap1_dispatches_by_code PASSED [ 60%]
+tests/test_transaction_processor.py::TestApplyEndOfSession::test_eos1_changes_nothing PASSED [ 61%]
+tests/test_transaction_processor.py::TestApplyCreate::test_cr1_adds_new_user PASSED [ 62%]
+tests/test_transaction_processor.py::TestApplyCreate::test_cr2_duplicate_name_rejected PASSED [ 63%]
+tests/test_transaction_processor.py::TestApplyCreate::test_cr3_account_manager_cannot_create_admin PASSED [ 64%]
+tests/test_transaction_processor.py::TestApplyCreate::test_cr4_account_manager_can_create_standard_user PASSED [ 65%]
+tests/test_transaction_processor.py::TestApplyDelete::test_dl1_removes_user_and_their_games PASSED [ 66%]
+tests/test_transaction_processor.py::TestApplyDelete::test_dl2_missing_user_rejected PASSED [ 67%]
+tests/test_transaction_processor.py::TestApplyDelete::test_dl3_account_manager_cannot_delete_admin PASSED [ 68%]
+tests/test_transaction_processor.py::TestApplyDelete::test_dl4_account_manager_can_delete_standard_user PASSED [ 69%]
+tests/test_transaction_processor.py::TestApplySell::test_sl1_adds_game PASSED [ 70%]
+tests/test_transaction_processor.py::TestApplySell::test_sl2_account_manager_cannot_sell PASSED [ 70%]
+tests/test_transaction_processor.py::TestApplySell::test_sl3_duplicate_game_name_rejected PASSED [ 71%]
+tests/test_transaction_processor.py::TestApplySell::test_sl4_unknown_seller_reported_not_crash PASSED [ 72%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by1_moves_money_and_adds_to_collection PASSED [ 73%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by2_account_manager_cannot_buy PASSED [ 74%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by3_buyer_cannot_afford PASSED [ 75%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by4_seller_deleted_earlier PASSED [ 76%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by5_buyer_does_not_exist PASSED [ 77%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by6_game_not_for_sale PASSED [ 78%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by7_game_sold_by_someone_else PASSED [ 79%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by8_buyer_already_owns_game PASSED [ 80%]
+tests/test_transaction_processor.py::TestApplyBuy::test_by9_seller_would_pass_max_credit PASSED [ 80%]
+tests/test_transaction_processor.py::TestApplyRefund::test_rf1_moves_money_seller_to_buyer PASSED [ 81%]
+tests/test_transaction_processor.py::TestApplyRefund::test_rf2_seller_cannot_afford PASSED [ 82%]
+tests/test_transaction_processor.py::TestApplyRefund::test_rf3_buyer_does_not_exist PASSED [ 83%]
+tests/test_transaction_processor.py::TestApplyRefund::test_rf4_seller_does_not_exist PASSED [ 84%]
+tests/test_transaction_processor.py::TestApplyAddCredit::test_ac1_sets_new_total PASSED [ 85%]
+tests/test_transaction_processor.py::TestApplyAddCredit::test_ac2_user_does_not_exist PASSED [ 86%]
+tests/test_transaction_processor.py::TestApplyAddCredit::test_ac3_rejected_buy_then_add_credit XFAIL [ 87%]
+tests/test_transaction_processor.py::TestFindUser::test_fu1_existing_user PASSED [ 88%]
+tests/test_transaction_processor.py::TestFindUser::test_fu2_missing_user PASSED [ 89%]
+tests/test_transaction_processor.py::TestFindGame::test_fg1_game_for_sale PASSED [ 90%]
+tests/test_transaction_processor.py::TestFindGame::test_fg2_game_not_for_sale PASSED [ 90%]
+tests/test_transaction_processor.py::TestOwnsGame::test_og1_owner_has_game PASSED [ 91%]
+tests/test_transaction_processor.py::TestOwnsGame::test_og2_other_user_does_not PASSED [ 92%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc1_moves_money PASSED [ 93%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc2_negative_balance_rejected PASSED [ 94%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc3_exact_balance_allowed PASSED [ 95%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc4_cents_do_not_drift_and_block_a_valid_buy PASSED [ 96%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc5_ten_small_payments_leave_exact_zero PASSED [ 97%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc6_payee_over_max_credit_rejected PASSED [ 98%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tc7_payee_exactly_at_max_allowed PASSED [ 99%]
+tests/test_transaction_processor.py::TestReportFailure::test_rp1_prints_error_description_and_line PASSED [100%]
+
+- generated xml file: .../csci3060_course_proj/phase5/outputs/run2_fixed_backend/results.xml -
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.9.6-final-0 ________________
+
+Name                               Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------
+backend/data_files.py                 81      0     22      0   100%
+backend/file_format.py                68      0      8      0   100%
+backend/main.py                       26      0      4      0   100%
+backend/records.py                    28      0      0      0   100%
+backend/transaction_processor.py      92      0     42      0   100%
+------------------------------------------------------------------------------
+TOTAL                                295      0     76      0   100%
+Coverage HTML written to dir outputs/run2_fixed_backend/coverage_html
+=========================== short test summary info ============================
+XFAIL tests/test_transaction_processor.py::TestApplyAddCredit::test_ac3_rejected_buy_then_add_credit - F3, known limitation: the 06 line holds Front End C's new total, not the amount added, so the Back End can't re-apply only the added amount after it rejected an earlier transaction
+======================== 109 passed, 1 xfailed in 0.49s ========================

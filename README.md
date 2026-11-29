@@ -7,8 +7,8 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 | 1. Front End Requirements (tests) | Oct 2 | `phase1/` |
 | 2. Front End Rapid Prototype | Oct 19 | `phase2/` |
 | 3. Front End Requirements Testing | Nov 7 | `phase3/` |
-| 4. Back End Rapid Prototype | Nov 20 | |
-| 5. Back End Unit Testing | Nov 30 | |
+| 4. Back End Rapid Prototype | Nov 20 | `phase4/` |
+| 5. Back End Unit Testing | Nov 30 | `phase5/` |
 | 6. Integration and Delivery | Dec 7 | |
 
 ## Phase 1 layout
@@ -33,6 +33,13 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 - `phase3/tests/data/` — starting files for every test (`data/search/` for the search tests)
 - `phase3/outputs/<date>_<time>/` — actual outputs, `report.txt` and `failures.txt` for each run
 - `phase3/docs/phase3_report.md` — failure log and instructions (PDF version alongside), plus `genai_disclosure.md`
+
+## Phase 5 layout
+- `phase5/backend/` — Back End source with the Phase 5 fixes (copied from `phase4/backend`)
+- `phase5/tests/` — pytest unit tests, one class per method; `test_path_coverage_transaction_file_read.py` is the path-coverage method
+- `phase5/run_tests.sh` — `./run_tests.sh` tests the fixed Back End with coverage; `./run_tests.sh phase4` tests the original
+- `phase5/outputs/` — pytest output and JUnit XML for Run 1 (Phase 4 code) and Run 2 (fixed code)
+- `phase5/docs/` — test report (`phase5_report.md` and PDF) and GenAI disclosure
 
 ## Building and running the Front End
 ```bash

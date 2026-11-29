@@ -5,3 +5,6 @@ phase3/docs/export_genai_log.py
 submission/
 phase4/docs/export_genai_log.py
 __pycache__/
+phase5/.coverage
+phase5/outputs/*/coverage_html/
+.pytest_cache/
