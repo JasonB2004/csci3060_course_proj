@@ -1,0 +1,372 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-1000/-home-jasim-workspace-university-courses-CSCI3060U/b54e8eef-29e1-4e0b-a146-8b0c2ba0d5d6/scratchpad/venv/bin/python
+rootdir: phase5
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 87 items
+
+tests/test_data_files.py::TestUserAccountsFileInit::test_df_01_stores_path PASSED [  1%]
+tests/test_data_files.py::TestUserAccountsFileRead::test_df_02_reads_every_account PASSED [  2%]
+tests/test_data_files.py::TestUserAccountsFileRead::test_df_03_bad_credit_is_fatal PASSED [  3%]
+tests/test_data_files.py::TestUserAccountsFileWrite::test_df_04_writes_fixed_width_lines PASSED [  4%]
+tests/test_data_files.py::TestAvailableGamesFileInit::test_df_05_stores_path PASSED [  5%]
+tests/test_data_files.py::TestAvailableGamesFileRead::test_df_06_reads_every_game PASSED [  6%]
+tests/test_data_files.py::TestAvailableGamesFileWrite::test_df_07_writes_fixed_width_lines PASSED [  8%]
+tests/test_data_files.py::TestGameCollectionFileInit::test_df_08_stores_path PASSED [  9%]
+tests/test_data_files.py::TestGameCollectionFileRead::test_df_09_reads_every_entry PASSED [ 10%]
+tests/test_data_files.py::TestGameCollectionFileWrite::test_df_10_writes_fixed_width_lines PASSED [ 11%]
+tests/test_data_files.py::TestTransactionFileInit::test_df_11_stores_path PASSED [ 12%]
+tests/test_data_files.py::TestParseTransaction::test_df_12_user_line_code PASSED [ 13%]
+tests/test_data_files.py::TestParseTransaction::test_df_13_refund_line PASSED [ 14%]
+tests/test_data_files.py::TestParseTransaction::test_df_14_sell_line PASSED [ 16%]
+tests/test_data_files.py::TestParseTransaction::test_df_15_buy_line PASSED [ 17%]
+tests/test_data_files.py::TestParseTransaction::test_df_16_unknown_code_is_fatal PASSED [ 18%]
+tests/test_data_files.py::TestParseTransaction::test_df_17_keeps_original_line PASSED [ 19%]
+tests/test_file_format.py::TestBackEndInputErrorInit::test_ff_01_stores_description_and_path PASSED [ 20%]
+tests/test_file_format.py::TestSplitFields::test_ff_02_cuts_and_trims_each_field PASSED [ 21%]
+tests/test_file_format.py::TestSplitFields::test_ff_03_no_widths_returns_empty_list PASSED [ 22%]
+tests/test_file_format.py::TestLineWidth::test_ff_04_counts_separators PASSED [ 24%]
+tests/test_file_format.py::TestPadText::test_ff_05_pads_short_text PASSED [ 25%]
+tests/test_file_format.py::TestPadText::test_ff_06_truncates_long_text PASSED [ 26%]
+tests/test_file_format.py::TestFormatMoney::test_ff_07_zero_pads_two_decimals PASSED [ 27%]
+tests/test_file_format.py::TestFormatMoney::test_ff_08_price_field PASSED [ 28%]
+tests/test_file_format.py::TestParseMoney::test_ff_09_valid_number PASSED [ 29%]
+tests/test_file_format.py::TestParseMoney::test_ff_10_invalid_number_raises_fatal PASSED [ 31%]
+tests/test_file_format.py::TestReadLines::test_ff_11_reads_lines_without_endings PASSED [ 32%]
+tests/test_file_format.py::TestReadLines::test_ff_12_missing_file_raises_fatal PASSED [ 33%]
+tests/test_file_format.py::TestReadRecordLines::test_ff_13_stops_at_padded_end PASSED [ 34%]
+tests/test_file_format.py::TestReadRecordLines::test_ff_14_missing_end_raises_fatal PASSED [ 35%]
+tests/test_file_format.py::TestWriteRecordLines::test_ff_15_writes_records_then_padded_end PASSED [ 36%]
+tests/test_main.py::TestMain::test_mn_01_wrong_argument_count_prints_usage PASSED [ 37%]
+tests/test_main.py::TestMain::test_mn_02_fatal_input_error_stops PASSED  [ 39%]
+tests/test_main.py::TestMain::test_mn_03_full_run_matches_expected_output PASSED [ 40%]
+tests/test_main.py::TestScriptEntryPoint::test_mn_04_runs_as_script PASSED [ 41%]
+tests/test_records.py::TestUserInit::test_rec_01_stores_fields PASSED    [ 42%]
+tests/test_records.py::TestGameInit::test_rec_02_stores_fields PASSED    [ 43%]
+tests/test_records.py::TestCollectionEntryInit::test_rec_03_stores_fields PASSED [ 44%]
+tests/test_records.py::TestTransactionInit::test_rec_04_code_line_and_empty_defaults PASSED [ 45%]
+tests/test_records.py::TestSessionInit::test_rec_05_actor_type_from_closing_00 PASSED [ 47%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P01] PASSED [ 48%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P02] PASSED [ 49%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P04] PASSED [ 50%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P05] PASSED [ 51%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P07] PASSED [ 52%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P10] PASSED [ 54%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P12] PASSED [ 55%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_normal_paths[P09] PASSED [ 56%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P03] FAILED [ 57%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P06] FAILED [ 58%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P08] FAILED [ 59%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P11] FAILED [ 60%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P13] FAILED [ 62%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_p14_many_iterations PASSED [ 63%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_x1_missing_file PASSED [ 64%]
+tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_x2_unknown_code_in_loop PASSED [ 65%]
+tests/test_transaction_processor.py::TestProcessorInit::test_tp_01_stores_data_and_dispatch_table PASSED [ 66%]
+tests/test_transaction_processor.py::TestProcessSessions::test_tp_02_processes_every_session_in_order PASSED [ 67%]
+tests/test_transaction_processor.py::TestProcessSession::test_tp_03_sets_actor_and_applies_each_transaction PASSED [ 68%]
+tests/test_transaction_processor.py::TestApply::test_tp_04_dispatches_by_code PASSED [ 70%]
+tests/test_transaction_processor.py::TestApplyEndOfSession::test_tp_05_changes_nothing PASSED [ 71%]
+tests/test_transaction_processor.py::TestApplyCreate::test_tp_06_duplicate_username_rejected PASSED [ 72%]
+tests/test_transaction_processor.py::TestApplyCreate::test_tp_07_account_manager_cannot_create_admin PASSED [ 73%]
+tests/test_transaction_processor.py::TestApplyCreate::test_tp_08_new_user_added PASSED [ 74%]
+tests/test_transaction_processor.py::TestApplyDelete::test_tp_09_missing_user_rejected PASSED [ 75%]
+tests/test_transaction_processor.py::TestApplyDelete::test_tp_10_account_manager_cannot_delete_admin PASSED [ 77%]
+tests/test_transaction_processor.py::TestApplyDelete::test_tp_11_user_and_their_games_removed PASSED [ 78%]
+tests/test_transaction_processor.py::TestApplySell::test_tp_12_account_manager_cannot_sell PASSED [ 79%]
+tests/test_transaction_processor.py::TestApplySell::test_tp_13_game_added PASSED [ 80%]
+tests/test_transaction_processor.py::TestApplySell::test_tp_14_missing_seller_logged_not_crash FAILED [ 81%]
+tests/test_transaction_processor.py::TestApplyBuy::test_tp_15_account_manager_cannot_buy PASSED [ 82%]
+tests/test_transaction_processor.py::TestApplyBuy::test_tp_16_cannot_afford_rejected PASSED [ 83%]
+tests/test_transaction_processor.py::TestApplyBuy::test_tp_17_purchase_moves_money_and_adds_game PASSED [ 85%]
+tests/test_transaction_processor.py::TestApplyBuy::test_tp_18_seller_deleted_earlier_logged_not_crash FAILED [ 86%]
+tests/test_transaction_processor.py::TestApplyBuy::test_tp_19_missing_buyer_logged_not_crash FAILED [ 87%]
+tests/test_transaction_processor.py::TestApplyRefund::test_tp_20_refund_moves_money_seller_to_buyer PASSED [ 88%]
+tests/test_transaction_processor.py::TestApplyRefund::test_tp_21_seller_cannot_afford_rejected PASSED [ 89%]
+tests/test_transaction_processor.py::TestApplyRefund::test_tp_22_missing_user_logged_not_crash FAILED [ 90%]
+tests/test_transaction_processor.py::TestApplyAddCredit::test_tp_23_sets_new_total PASSED [ 91%]
+tests/test_transaction_processor.py::TestApplyAddCredit::test_tp_24_missing_user_logged_not_crash FAILED [ 93%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tp_25_transfer_succeeds PASSED [ 94%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tp_26_insufficient_credit_rejected PASSED [ 95%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tp_27_exact_balance_allowed PASSED [ 96%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tp_28_cents_add_up_exactly FAILED [ 97%]
+tests/test_transaction_processor.py::TestTransferCredit::test_tp_29_payee_over_maximum_credit_rejected FAILED [ 98%]
+tests/test_transaction_processor.py::TestReportFailure::test_tp_30_prints_error_with_transaction_line PASSED [100%]
+
+=================================== FAILURES ===================================
+________ TestTransactionFileReadPaths.test_unclosed_session_paths[P03] _________
+
+self = <test_transaction_file_read_paths.TestTransactionFileReadPaths object at 0x7134f39f8c50>
+write_file = <function write_file.<locals>._write at 0x7134f38e05c0>
+path_id = 'P03', routes = 'B'
+
+    @pytest.mark.parametrize("path_id, routes",
+                             OPEN_SESSION_PATHS, ids=[p[0] for p in OPEN_SESSION_PATHS])
+    def test_unclosed_session_paths(self, write_file, path_id, routes):
+        """P03, P06, P08, P11, P13: transactions after the last 00 are bad input -> fatal error."""
+>       with pytest.raises(BackEndInputError) as info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackEndInputError
+
+tests/test_transaction_file_read_paths.py:89: Failed
+________ TestTransactionFileReadPaths.test_unclosed_session_paths[P06] _________
+
+self = <test_transaction_file_read_paths.TestTransactionFileReadPaths object at 0x7134f3b774d0>
+write_file = <function write_file.<locals>._write at 0x7134f38e0d50>
+path_id = 'P06', routes = 'AB'
+
+    @pytest.mark.parametrize("path_id, routes",
+                             OPEN_SESSION_PATHS, ids=[p[0] for p in OPEN_SESSION_PATHS])
+    def test_unclosed_session_paths(self, write_file, path_id, routes):
+        """P03, P06, P08, P11, P13: transactions after the last 00 are bad input -> fatal error."""
+>       with pytest.raises(BackEndInputError) as info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackEndInputError
+
+tests/test_transaction_file_read_paths.py:89: Failed
+________ TestTransactionFileReadPaths.test_unclosed_session_paths[P08] _________
+
+self = <test_transaction_file_read_paths.TestTransactionFileReadPaths object at 0x7134f3b775c0>
+write_file = <function write_file.<locals>._write at 0x7134f38e1430>
+path_id = 'P08', routes = 'BA'
+
+    @pytest.mark.parametrize("path_id, routes",
+                             OPEN_SESSION_PATHS, ids=[p[0] for p in OPEN_SESSION_PATHS])
+    def test_unclosed_session_paths(self, write_file, path_id, routes):
+        """P03, P06, P08, P11, P13: transactions after the last 00 are bad input -> fatal error."""
+>       with pytest.raises(BackEndInputError) as info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackEndInputError
+
+tests/test_transaction_file_read_paths.py:89: Failed
+________ TestTransactionFileReadPaths.test_unclosed_session_paths[P11] _________
+
+self = <test_transaction_file_read_paths.TestTransactionFileReadPaths object at 0x7134f3a089f0>
+write_file = <function write_file.<locals>._write at 0x7134f38e1b10>
+path_id = 'P11', routes = 'BB'
+
+    @pytest.mark.parametrize("path_id, routes",
+                             OPEN_SESSION_PATHS, ids=[p[0] for p in OPEN_SESSION_PATHS])
+    def test_unclosed_session_paths(self, write_file, path_id, routes):
+        """P03, P06, P08, P11, P13: transactions after the last 00 are bad input -> fatal error."""
+>       with pytest.raises(BackEndInputError) as info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackEndInputError
+
+tests/test_transaction_file_read_paths.py:89: Failed
+________ TestTransactionFileReadPaths.test_unclosed_session_paths[P13] _________
+
+self = <test_transaction_file_read_paths.TestTransactionFileReadPaths object at 0x7134f3a08bb0>
+write_file = <function write_file.<locals>._write at 0x7134f38e21f0>
+path_id = 'P13', routes = 'CB'
+
+    @pytest.mark.parametrize("path_id, routes",
+                             OPEN_SESSION_PATHS, ids=[p[0] for p in OPEN_SESSION_PATHS])
+    def test_unclosed_session_paths(self, write_file, path_id, routes):
+        """P03, P06, P08, P11, P13: transactions after the last 00 are bad input -> fatal error."""
+>       with pytest.raises(BackEndInputError) as info:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackEndInputError
+
+tests/test_transaction_file_read_paths.py:89: Failed
+___________ TestApplySell.test_tp_14_missing_seller_logged_not_crash ___________
+
+self = <test_transaction_processor.TestApplySell object at 0x7134f39ad480>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f3b431d0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f38dae50>
+
+    def test_tp_14_missing_seller_logged_not_crash(self, processor, capsys):
+        """TP-14: a seller who no longer exists (deleted earlier today) is logged, not a crash."""
+>       processor.apply_sell(make_txn("03", game_name="Portal", seller="ghost", amount=25.0))
+
+tests/test_transaction_processor.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <transaction_processor.TransactionProcessor object at 0x7134f3b431d0>
+transaction = <records.Transaction object at 0x7134f391c320>
+
+    def apply_sell(self, transaction):
+        """Add a game to the available games, unless the seller is an Account Manager.
+    
+        Args:
+            transaction (Transaction): the 03 transaction (game_name, seller, amount).
+        """
+>       seller = self.users[transaction.seller]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ghost'
+
+backend/transaction_processor.py:108: KeyError
+_______ TestApplyBuy.test_tp_18_seller_deleted_earlier_logged_not_crash ________
+
+self = <test_transaction_processor.TestApplyBuy object at 0x7134f39ad6e0>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f3925590>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f38f2dd0>
+
+    def test_tp_18_seller_deleted_earlier_logged_not_crash(self, processor, capsys):
+        """TP-18: buying from a seller deleted in an earlier session is logged, not a crash."""
+        delete = make_txn("02", username="seller01")
+        buy = make_txn("04", game_name="Celeste", seller="seller01", buyer="buyer01", amount=19.99)
+>       processor.process_sessions([make_session("AA", delete), make_session("BS", buy)])
+
+tests/test_transaction_processor.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+backend/transaction_processor.py:44: in process_sessions
+    self.process_session(session)
+backend/transaction_processor.py:54: in process_session
+    self.apply(transaction)
+backend/transaction_processor.py:62: in apply
+    self.apply_by_code[transaction.code](transaction)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <transaction_processor.TransactionProcessor object at 0x7134f3925590>
+transaction = <records.Transaction object at 0x7134f391eb10>
+
+    def apply_buy(self, transaction):
+        """Move the price from buyer to seller and add the game to the buyer's collection,
+        unless the buyer is an Account Manager or can't afford it.
+    
+        Args:
+            transaction (Transaction): the 04 transaction (game_name, seller, buyer, amount).
+        """
+        buyer = self.users[transaction.buyer]
+>       seller = self.users[transaction.seller]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'seller01'
+
+backend/transaction_processor.py:122: KeyError
+____________ TestApplyBuy.test_tp_19_missing_buyer_logged_not_crash ____________
+
+self = <test_transaction_processor.TestApplyBuy object at 0x7134f39b1370>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f3a03f70>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f38ac9f0>
+
+    def test_tp_19_missing_buyer_logged_not_crash(self, processor, capsys):
+        """TP-19: a buyer who no longer exists is logged, not a crash."""
+>       processor.apply_buy(make_txn("04", game_name="Celeste", seller="seller01",
+                                     buyer="ghost", amount=19.99))
+
+tests/test_transaction_processor.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <transaction_processor.TransactionProcessor object at 0x7134f3a03f70>
+transaction = <records.Transaction object at 0x7134f391ecc0>
+
+    def apply_buy(self, transaction):
+        """Move the price from buyer to seller and add the game to the buyer's collection,
+        unless the buyer is an Account Manager or can't afford it.
+    
+        Args:
+            transaction (Transaction): the 04 transaction (game_name, seller, buyer, amount).
+        """
+>       buyer = self.users[transaction.buyer]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ghost'
+
+backend/transaction_processor.py:121: KeyError
+___________ TestApplyRefund.test_tp_22_missing_user_logged_not_crash ___________
+
+self = <test_transaction_processor.TestApplyRefund object at 0x7134f39ad810>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f3a5fd50>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f3b42f90>
+
+    def test_tp_22_missing_user_logged_not_crash(self, processor, capsys):
+        """TP-22: a refund naming a user who no longer exists is logged, not a crash."""
+>       processor.apply_refund(make_txn("05", buyer="ghost", seller="seller01", amount=5.0))
+
+tests/test_transaction_processor.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <transaction_processor.TransactionProcessor object at 0x7134f3a5fd50>
+transaction = <records.Transaction object at 0x7134f391c3b0>
+
+    def apply_refund(self, transaction):
+        """Move the refund amount from the seller to the buyer, unless the seller can't afford it.
+    
+        Args:
+            transaction (Transaction): the 05 transaction (buyer, seller, amount).
+        """
+>       buyer = self.users[transaction.buyer]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ghost'
+
+backend/transaction_processor.py:134: KeyError
+_________ TestApplyAddCredit.test_tp_24_missing_user_logged_not_crash __________
+
+self = <test_transaction_processor.TestApplyAddCredit object at 0x7134f3a34f50>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f38aa9e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f3b42e10>
+
+    def test_tp_24_missing_user_logged_not_crash(self, processor, capsys):
+        """TP-24: adding credit to a user who no longer exists is logged, not a crash."""
+>       processor.apply_add_credit(make_txn("06", username="ghost", amount=130.0))
+
+tests/test_transaction_processor.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <transaction_processor.TransactionProcessor object at 0x7134f38aa9e0>
+transaction = <records.Transaction object at 0x7134f391f260>
+
+    def apply_add_credit(self, transaction):
+        """Set the user's credit to the new balance recorded by Front End C.
+    
+        Front End C writes the user's new total on the 06 line, not the amount added.
+    
+        Args:
+            transaction (Transaction): the 06 transaction (username, amount = new total).
+        """
+>       self.users[transaction.username].credit = transaction.amount
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'ghost'
+
+backend/transaction_processor.py:146: KeyError
+______________ TestTransferCredit.test_tp_28_cents_add_up_exactly ______________
+
+self = <test_transaction_processor.TestTransferCredit object at 0x7134f39ada70>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f39e39a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f3a497b0>
+
+    def test_tp_28_cents_add_up_exactly(self, processor, capsys):
+        """TP-28: $0.30 pays $0.10 then $0.20; the second payment must not be rejected."""
+        payer, payee = User("a", "FS", 0.30), User("b", "FS", 0.0)
+        assert processor.transfer_credit(payer, payee, 0.10, make_txn("04")) is True
+>       assert processor.transfer_credit(payer, payee, 0.20, make_txn("04")) is True
+E       AssertionError: assert False is True
+E        +  where False = transfer_credit(<records.User object at 0x7134f393eab0>, <records.User object at 0x7134f393eb70>, 0.2, <records.Transaction object at 0x7134f391f9b0>)
+E        +    where transfer_credit = <transaction_processor.TransactionProcessor object at 0x7134f39e39a0>.transfer_credit
+E        +    and   <records.Transaction object at 0x7134f391f9b0> = make_txn('04')
+
+tests/test_transaction_processor.py:255: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ERROR: Constraint: a would have a negative balance 04 <test line>
+_______ TestTransferCredit.test_tp_29_payee_over_maximum_credit_rejected _______
+
+self = <test_transaction_processor.TestTransferCredit object at 0x7134f39b1490>
+processor = <transaction_processor.TransactionProcessor object at 0x7134f3a16890>
+capsys = <_pytest.capture.CaptureFixture object at 0x7134f39267b0>
+
+    def test_tp_29_payee_over_maximum_credit_rejected(self, processor, capsys):
+        """TP-29: a payment that would push the payee past $999,999.99 is logged and skipped
+        (it would not fit the 9-character credit field)."""
+        payer, payee = User("a", "FS", 100.0), User("b", "SS", 999950.0)
+>       assert processor.transfer_credit(payer, payee, 60.0, make_txn("04")) is False
+E       AssertionError: assert True is False
+E        +  where True = transfer_credit(<records.User object at 0x7134f3a6d970>, <records.User object at 0x7134f3a6da30>, 60.0, <records.Transaction object at 0x7134f391fa40>)
+E        +    where transfer_credit = <transaction_processor.TransactionProcessor object at 0x7134f3a16890>.transfer_credit
+E        +    and   <records.Transaction object at 0x7134f391fa40> = make_txn('04')
+
+tests/test_transaction_processor.py:263: AssertionError
+- generated xml file: phase5/docs/run1/junit.xml -
+=========================== short test summary info ============================
+FAILED tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P03]
+FAILED tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P06]
+FAILED tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P08]
+FAILED tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P11]
+FAILED tests/test_transaction_file_read_paths.py::TestTransactionFileReadPaths::test_unclosed_session_paths[P13]
+FAILED tests/test_transaction_processor.py::TestApplySell::test_tp_14_missing_seller_logged_not_crash
+FAILED tests/test_transaction_processor.py::TestApplyBuy::test_tp_18_seller_deleted_earlier_logged_not_crash
+FAILED tests/test_transaction_processor.py::TestApplyBuy::test_tp_19_missing_buyer_logged_not_crash
+FAILED tests/test_transaction_processor.py::TestApplyRefund::test_tp_22_missing_user_logged_not_crash
+FAILED tests/test_transaction_processor.py::TestApplyAddCredit::test_tp_24_missing_user_logged_not_crash
+FAILED tests/test_transaction_processor.py::TestTransferCredit::test_tp_28_cents_add_up_exactly
+FAILED tests/test_transaction_processor.py::TestTransferCredit::test_tp_29_payee_over_maximum_credit_rejected
+======================== 12 failed, 75 passed in 0.13s =========================

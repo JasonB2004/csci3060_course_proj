@@ -1,373 +1,291 @@
-"""Statement-coverage unit tests for transaction_processor.py (TransactionProcessor).
+"""Statement coverage for transaction_processor.py (every TransactionProcessor method).
 
-Every test uses the ``processor`` fixture from conftest.py:
-    users:      admin01 AA 500.00, manager01 AM 100.00, buyer01 FS 50.00, seller01 SS 20.00
-    games:      Hades (seller01, 25.00)
-    collection: Celeste owned by buyer01
-    actor_type: AA
+Expected behaviour comes from the spec's Back End constraints and the
+Phase 4 design doc (section 5): a transaction that breaks a constraint is
+skipped and logged as ``ERROR: <description> <transaction line>``, and
+processing carries on.
 """
 
 import pytest
 
-from conftest import (add_credit, buy, create, delete, end_of_session, refund, sell)
-from records import Session, User
+from records import CollectionEntry, Game, User
 from transaction_processor import TransactionProcessor
-
-MAX_CREDIT = 999999.99
-
-
-def game_names(processor):
-    return [game.name for game in processor.games]
+from conftest import make_session, make_txn
 
 
-def owned(processor, owner):
-    return [entry.game_name for entry in processor.collection if entry.owner == owner]
+@pytest.fixture
+def processor(users, games, collection):
+    return TransactionProcessor(users, games, collection)
 
 
-class TestInit:
-    def test_tp1_stores_data_and_builds_code_table(self):
-        """TP-1: users, games and collection are kept; every code 00-06 has a handler."""
-        users, games, collection = {}, [], []
-        tp = TransactionProcessor(users, games, collection)
-        assert tp.users is users and tp.games is games and tp.collection is collection
-        assert tp.actor_type == ""
-        assert sorted(tp.apply_by_code) == ["00", "01", "02", "03", "04", "05", "06"]
+def error_lines(capsys):
+    """Return the ERROR lines printed so far."""
+    return [line for line in capsys.readouterr().out.splitlines() if line.startswith("ERROR:")]
+
+
+class TestProcessorInit:
+    """Method: TransactionProcessor.__init__ (statement coverage)."""
+
+    def test_tp_01_stores_data_and_dispatch_table(self, users, games, collection):
+        """TP-01: data is stored, actor_type starts empty, every code 00-06 has a handler."""
+        processor = TransactionProcessor(users, games, collection)
+        assert processor.users is users and processor.games is games
+        assert processor.collection is collection
+        assert processor.actor_type == ""
+        assert sorted(processor.apply_by_code) == ["00", "01", "02", "03", "04", "05", "06"]
 
 
 class TestProcessSessions:
-    def test_ps1_sessions_processed_in_order(self, processor):
-        """PS-1: the second session sees the user created by the first (loop over sessions)."""
-        first = Session([create("newbie", "FS", 10.0), end_of_session("admin01", "AA")])
-        second = Session([add_credit("newbie", 60.0), end_of_session("admin01", "AA")])
-        processor.process_sessions([first, second])
-        assert processor.users["newbie"].credit == 60.0
+    """Method: TransactionProcessor.process_sessions (statement coverage: loop body runs)."""
 
-    def test_ps2_no_sessions(self, processor):
-        """PS-2: an empty list changes nothing (loop runs 0 times)."""
-        processor.process_sessions([])
-        assert len(processor.users) == 4
+    def test_tp_02_processes_every_session_in_order(self, processor):
+        """TP-02: two sessions are applied in order (create, then add credit to the new user)."""
+        create = make_txn("01", username="newbie", user_type="BS", amount=0.0)
+        credit = make_txn("06", username="newbie", amount=100.0)
+        processor.process_sessions([make_session("AA", create), make_session("BS", credit)])
+        assert processor.users["newbie"].credit == 100.0
+        assert processor.actor_type == "BS"
 
 
 class TestProcessSession:
-    def test_pss1_sets_actor_then_applies_each(self, processor, capsys):
-        """PSS-1: actor_type comes from the session, so an AM session can't create an admin."""
-        session = Session([create("boss", "AA"), end_of_session("manager01", "AM")])
-        processor.process_session(session)
-        assert processor.actor_type == "AM"
-        assert "boss" not in processor.users
-        assert "account manager cannot create an admin" in capsys.readouterr().out
+    """Method: TransactionProcessor.process_session (statement coverage)."""
+
+    def test_tp_03_sets_actor_and_applies_each_transaction(self, processor):
+        """TP-03: actor_type comes from the session and its transactions are applied."""
+        sell = make_txn("03", game_name="Portal", seller="admin01", amount=25.0)
+        processor.process_session(make_session("AA", sell))
+        assert processor.actor_type == "AA"
+        assert processor.games[-1].name == "Portal"
 
 
 class TestApply:
-    def test_ap1_dispatches_by_code(self, processor):
-        """AP-1: a 01 transaction reaches apply_create."""
-        processor.apply(create("newbie", "BS", 5.0))
-        assert processor.users["newbie"].credit == 5.0
+    """Method: TransactionProcessor.apply (statement coverage)."""
+
+    def test_tp_04_dispatches_by_code(self, processor):
+        """TP-04: a 06 transaction is routed to apply_add_credit."""
+        processor.apply(make_txn("06", username="buyer01", amount=75.0))
+        assert processor.users["buyer01"].credit == 75.0
 
 
 class TestApplyEndOfSession:
-    def test_eos1_changes_nothing(self, processor, capsys):
-        """EOS-1: a 00 line leaves all data alone and prints nothing."""
-        processor.apply_end_of_session(end_of_session("admin01", "AA", 500.0))
-        assert len(processor.users) == 4 and game_names(processor) == ["Hades"]
+    """Method: TransactionProcessor.apply_end_of_session (statement coverage)."""
+
+    def test_tp_05_changes_nothing(self, processor, capsys):
+        """TP-05: a 00 line changes no data and prints nothing."""
+        before = {name: user.credit for name, user in processor.users.items()}
+        processor.apply_end_of_session(make_txn("00", username="admin01", user_type="AA"))
+        assert {name: user.credit for name, user in processor.users.items()} == before
+        assert len(processor.games) == 2 and len(processor.collection) == 1
         assert capsys.readouterr().out == ""
 
 
 class TestApplyCreate:
-    def test_cr1_adds_new_user(self, processor):
-        """CR-1: a new name is added with its type and credit (else branch)."""
-        processor.apply_create(create("newbie", "BS", 10.0))
-        user = processor.users["newbie"]
-        assert (user.user_type, user.credit) == ("BS", 10.0)
+    """Method: TransactionProcessor.apply_create (statement coverage: all three branches)."""
 
-    def test_cr2_duplicate_name_rejected(self, processor, capsys):
-        """CR-2: an existing name is rejected and the old account kept (if branch)."""
-        processor.apply_create(create("buyer01", "AA", 999.0))
-        assert processor.users["buyer01"].credit == 50.0
-        assert "ERROR: Constraint: username already exists 01 buyer01" in capsys.readouterr().out
+    def test_tp_06_duplicate_username_rejected(self, processor, capsys):
+        """TP-06: creating an existing username is logged and skipped."""
+        processor.apply_create(make_txn("01", username="admin01", user_type="FS", amount=0.0))
+        assert processor.users["admin01"].user_type == "AA"
+        assert "username already exists" in error_lines(capsys)[0]
 
-    def test_cr3_account_manager_cannot_create_admin(self, processor, capsys):
-        """CR-3: an AM actor creating an AA user is rejected (elif branch)."""
+    def test_tp_07_account_manager_cannot_create_admin(self, processor, capsys):
+        """TP-07: an AM actor creating an AA user is logged and skipped."""
         processor.actor_type = "AM"
-        processor.apply_create(create("boss", "AA"))
+        processor.apply_create(make_txn("01", username="boss", user_type="AA", amount=0.0))
         assert "boss" not in processor.users
-        assert "account manager cannot create an admin" in capsys.readouterr().out
+        assert "account manager cannot create an admin" in error_lines(capsys)[0]
 
-    def test_cr4_account_manager_can_create_standard_user(self, processor):
-        """CR-4: an AM actor may create a non-admin user."""
+    def test_tp_08_new_user_added(self, processor):
+        """TP-08: a new username is added with its type and starting credit."""
         processor.actor_type = "AM"
-        processor.apply_create(create("newbie", "FS"))
-        assert "newbie" in processor.users
+        processor.apply_create(make_txn("01", username="newbie", user_type="BS", amount=0.0))
+        new_user = processor.users["newbie"]
+        assert (new_user.user_type, new_user.credit) == ("BS", 0.0)
 
 
 class TestApplyDelete:
-    def test_dl1_removes_user_and_their_games(self, processor):
-        """DL-1: the user and every game they were selling are removed (else branch)."""
-        processor.apply_delete(delete("seller01", "SS"))
-        assert "seller01" not in processor.users
-        assert game_names(processor) == []
+    """Method: TransactionProcessor.apply_delete (statement coverage: all three branches)."""
 
-    def test_dl2_missing_user_rejected(self, processor, capsys):
-        """DL-2: deleting a user who doesn't exist is reported (if branch)."""
-        processor.apply_delete(delete("ghost"))
-        assert len(processor.users) == 4
-        assert "user to delete does not exist" in capsys.readouterr().out
+    def test_tp_09_missing_user_rejected(self, processor, capsys):
+        """TP-09: deleting a user who does not exist is logged and skipped."""
+        processor.apply_delete(make_txn("02", username="ghost"))
+        assert "user to delete does not exist" in error_lines(capsys)[0]
 
-    def test_dl3_account_manager_cannot_delete_admin(self, processor, capsys):
-        """DL-3: an AM actor deleting an AA user is rejected (elif branch)."""
+    def test_tp_10_account_manager_cannot_delete_admin(self, processor, capsys):
+        """TP-10: an AM actor deleting an AA user is logged and skipped."""
         processor.actor_type = "AM"
-        processor.apply_delete(delete("admin01", "AA"))
+        processor.apply_delete(make_txn("02", username="admin01"))
         assert "admin01" in processor.users
-        assert "account manager cannot delete an admin" in capsys.readouterr().out
+        assert "account manager cannot delete an admin" in error_lines(capsys)[0]
 
-    def test_dl4_account_manager_can_delete_standard_user(self, processor):
-        """DL-4: an AM actor may delete a non-admin user."""
-        processor.actor_type = "AM"
-        processor.apply_delete(delete("buyer01"))
-        assert "buyer01" not in processor.users
+    def test_tp_11_user_and_their_games_removed(self, processor):
+        """TP-11: the user and every game they were selling are removed."""
+        processor.apply_delete(make_txn("02", username="fulluser"))
+        assert "fulluser" not in processor.users
+        assert [game.name for game in processor.games] == ["Celeste"]
 
 
 class TestApplySell:
-    def test_sl1_adds_game(self, processor):
-        """SL-1: the game is added for sale (else branch)."""
-        processor.apply_sell(sell("Portal", "admin01", 25.0))
-        assert game_names(processor) == ["Hades", "Portal"]
-        assert processor.games[-1].seller == "admin01"
+    """Method: TransactionProcessor.apply_sell (statement coverage)."""
 
-    def test_sl2_account_manager_cannot_sell(self, processor, capsys):
-        """SL-2: an AM seller is rejected."""
-        processor.apply_sell(sell("Portal", "manager01", 25.0))
-        assert game_names(processor) == ["Hades"]
-        assert "account manager cannot sell" in capsys.readouterr().out
+    def test_tp_12_account_manager_cannot_sell(self, processor, capsys):
+        """TP-12: an AM seller is logged and skipped."""
+        processor.apply_sell(make_txn("03", game_name="Portal", seller="manager01", amount=25.0))
+        assert len(processor.games) == 2
+        assert "account manager cannot sell" in error_lines(capsys)[0]
 
-    def test_sl3_duplicate_game_name_rejected(self, processor, capsys):
-        """SL-3 (F4): a game name already for sale is rejected; spec says names are unique."""
-        processor.apply_sell(sell("Hades", "admin01", 5.0))
-        assert game_names(processor) == ["Hades"]
-        assert "game name already for sale" in capsys.readouterr().out
+    def test_tp_13_game_added(self, processor):
+        """TP-13: the game is added to the available games."""
+        processor.apply_sell(make_txn("03", game_name="Portal", seller="admin01", amount=25.0))
+        last = processor.games[-1]
+        assert (last.name, last.seller, last.price) == ("Portal", "admin01", 25.0)
 
-    def test_sl4_unknown_seller_reported_not_crash(self, processor, capsys):
-        """SL-4 (F1): a seller who doesn't exist is an ERROR line, not a KeyError crash."""
-        processor.apply_sell(sell("Portal", "ghost", 25.0))
-        assert game_names(processor) == ["Hades"]
-        assert "ERROR: Constraint: user ghost does not exist" in capsys.readouterr().out
+    def test_tp_14_missing_seller_logged_not_crash(self, processor, capsys):
+        """TP-14: a seller who no longer exists (deleted earlier today) is logged, not a crash."""
+        processor.apply_sell(make_txn("03", game_name="Portal", seller="ghost", amount=25.0))
+        assert len(processor.games) == 2
+        assert "does not exist" in error_lines(capsys)[0]
 
 
 class TestApplyBuy:
-    def test_by1_moves_money_and_adds_to_collection(self, processor, capsys):
-        """BY-1: price moves buyer -> seller and the buyer now owns the game."""
-        processor.apply_buy(buy("Hades", "seller01", "buyer01", 25.0))
-        assert processor.users["buyer01"].credit == 25.0
-        assert processor.users["seller01"].credit == 45.0
-        assert owned(processor, "buyer01") == ["Celeste", "Hades"]
-        assert capsys.readouterr().out == ""
+    """Method: TransactionProcessor.apply_buy (statement coverage)."""
 
-    def test_by2_account_manager_cannot_buy(self, processor, capsys):
-        """BY-2: an AM buyer is rejected and no money moves."""
-        processor.apply_buy(buy("Hades", "seller01", "manager01", 25.0))
+    def test_tp_15_account_manager_cannot_buy(self, processor, capsys):
+        """TP-15: an AM buyer is logged and skipped; no money moves."""
+        processor.apply_buy(make_txn("04", game_name="Celeste", seller="seller01",
+                                     buyer="manager01", amount=19.99))
         assert processor.users["manager01"].credit == 100.0
-        assert owned(processor, "manager01") == []
-        assert "account manager cannot buy" in capsys.readouterr().out
+        assert "account manager cannot buy" in error_lines(capsys)[0]
 
-    def test_by3_buyer_cannot_afford(self, processor, capsys):
-        """BY-3: a buyer who can't afford the game is rejected (transfer returns False)."""
-        processor.users["buyer01"].credit = 10.0
-        processor.apply_buy(buy("Hades", "seller01", "buyer01", 25.0))
-        assert processor.users["buyer01"].credit == 10.0
-        assert owned(processor, "buyer01") == ["Celeste"]
-        assert "buyer01 would have a negative balance" in capsys.readouterr().out
+    def test_tp_16_cannot_afford_rejected(self, processor, capsys):
+        """TP-16: a buyer without enough credit is logged; no game is added."""
+        processor.apply_buy(make_txn("04", game_name="Hades", seller="fulluser",
+                                     buyer="seller01", amount=24.99))
+        assert len(processor.collection) == 1
+        assert "negative balance" in error_lines(capsys)[0]
 
-    def test_by4_seller_deleted_earlier(self, processor, capsys):
-        """BY-4 (F1): buying from a seller deleted earlier that day is reported, not a crash."""
-        processor.apply_delete(delete("seller01", "SS"))
-        processor.apply_buy(buy("Hades", "seller01", "buyer01", 25.0))
-        assert processor.users["buyer01"].credit == 50.0
-        assert "user seller01 does not exist" in capsys.readouterr().out
+    def test_tp_17_purchase_moves_money_and_adds_game(self, processor):
+        """TP-17: the price moves buyer -> seller and the game joins the buyer's collection."""
+        processor.apply_buy(make_txn("04", game_name="Celeste", seller="seller01",
+                                     buyer="buyer01", amount=19.99))
+        assert processor.users["buyer01"].credit == pytest.approx(10.01)
+        assert processor.users["seller01"].credit == pytest.approx(39.99)
+        last = processor.collection[-1]
+        assert (last.game_name, last.owner) == ("Celeste", "buyer01")
 
-    def test_by5_buyer_does_not_exist(self, processor, capsys):
-        """BY-5 (F1): a buyer who doesn't exist is reported, not a crash."""
-        processor.apply_buy(buy("Hades", "seller01", "ghost", 25.0))
+    def test_tp_18_seller_deleted_earlier_logged_not_crash(self, processor, capsys):
+        """TP-18: buying from a seller deleted in an earlier session is logged, not a crash."""
+        delete = make_txn("02", username="seller01")
+        buy = make_txn("04", game_name="Celeste", seller="seller01", buyer="buyer01", amount=19.99)
+        processor.process_sessions([make_session("AA", delete), make_session("BS", buy)])
+        assert processor.users["buyer01"].credit == 30.0
+        assert "does not exist" in error_lines(capsys)[0]
+
+    def test_tp_19_missing_buyer_logged_not_crash(self, processor, capsys):
+        """TP-19: a buyer who no longer exists is logged, not a crash."""
+        processor.apply_buy(make_txn("04", game_name="Celeste", seller="seller01",
+                                     buyer="ghost", amount=19.99))
         assert processor.users["seller01"].credit == 20.0
-        assert "user ghost does not exist" in capsys.readouterr().out
-
-    def test_by6_game_not_for_sale(self, processor, capsys):
-        """BY-6 (F6): buying a game nobody is selling is rejected."""
-        processor.apply_buy(buy("Portal", "seller01", "buyer01", 10.0))
-        assert processor.users["buyer01"].credit == 50.0
-        assert owned(processor, "buyer01") == ["Celeste"]
-        assert "not for sale by that seller" in capsys.readouterr().out
-
-    def test_by7_game_sold_by_someone_else(self, processor, capsys):
-        """BY-7 (F6): buying Hades 'from' admin01, who isn't its seller, is rejected."""
-        processor.apply_buy(buy("Hades", "admin01", "buyer01", 25.0))
-        assert processor.users["admin01"].credit == 500.0
-        assert "not for sale by that seller" in capsys.readouterr().out
-
-    def test_by8_buyer_already_owns_game(self, processor, capsys):
-        """BY-8 (F6): buying a game already in the buyer's collection is rejected."""
-        processor.games.append(processor.games[0].__class__("Celeste", "seller01", 19.99))
-        processor.apply_buy(buy("Celeste", "seller01", "buyer01", 19.99))
-        assert processor.users["buyer01"].credit == 50.0
-        assert owned(processor, "buyer01") == ["Celeste"]
-        assert "already owns" in capsys.readouterr().out
-
-    def test_by9_seller_would_pass_max_credit(self, processor, capsys):
-        """BY-9 (F8): a sale that would take the seller over 999,999.99 is rejected."""
-        processor.users["seller01"].credit = MAX_CREDIT - 10.0
-        processor.apply_buy(buy("Hades", "seller01", "buyer01", 25.0))
-        assert processor.users["buyer01"].credit == 50.0
-        assert processor.users["seller01"].credit == MAX_CREDIT - 10.0
-        assert "maximum credit" in capsys.readouterr().out
+        assert "does not exist" in error_lines(capsys)[0]
 
 
 class TestApplyRefund:
-    def test_rf1_moves_money_seller_to_buyer(self, processor):
-        """RF-1: the amount moves from seller to buyer."""
-        processor.apply_refund(refund("buyer01", "seller01", 15.0))
-        assert processor.users["seller01"].credit == 5.0
-        assert processor.users["buyer01"].credit == 65.0
+    """Method: TransactionProcessor.apply_refund (statement coverage)."""
 
-    def test_rf2_seller_cannot_afford(self, processor, capsys):
-        """RF-2: a refund larger than the seller's balance is rejected."""
-        processor.apply_refund(refund("buyer01", "seller01", 500.0))
+    def test_tp_20_refund_moves_money_seller_to_buyer(self, processor):
+        """TP-20: the refund amount moves from seller to buyer."""
+        processor.apply_refund(make_txn("05", buyer="fulluser", seller="seller01", amount=10.0))
+        assert processor.users["fulluser"].credit == 60.0
+        assert processor.users["seller01"].credit == 10.0
+
+    def test_tp_21_seller_cannot_afford_rejected(self, processor, capsys):
+        """TP-21: a refund that would make the seller negative is logged; no money moves."""
+        processor.apply_refund(make_txn("05", buyer="fulluser", seller="seller01", amount=500.0))
         assert processor.users["seller01"].credit == 20.0
-        assert "seller01 would have a negative balance" in capsys.readouterr().out
+        assert "negative balance" in error_lines(capsys)[0]
 
-    def test_rf3_buyer_does_not_exist(self, processor, capsys):
-        """RF-3 (F1): a refund to a user who doesn't exist is reported, not a crash."""
-        processor.apply_refund(refund("ghost", "seller01", 5.0))
+    def test_tp_22_missing_user_logged_not_crash(self, processor, capsys):
+        """TP-22: a refund naming a user who no longer exists is logged, not a crash."""
+        processor.apply_refund(make_txn("05", buyer="ghost", seller="seller01", amount=5.0))
         assert processor.users["seller01"].credit == 20.0
-        assert "user ghost does not exist" in capsys.readouterr().out
-
-    def test_rf4_seller_does_not_exist(self, processor, capsys):
-        """RF-4 (F1): a refund from a user who doesn't exist is reported, not a crash."""
-        processor.apply_refund(refund("buyer01", "ghost", 5.0))
-        assert processor.users["buyer01"].credit == 50.0
-        assert "user ghost does not exist" in capsys.readouterr().out
+        assert "does not exist" in error_lines(capsys)[0]
 
 
 class TestApplyAddCredit:
-    def test_ac1_sets_new_total(self, processor):
-        """AC-1: the 06 amount is the user's new total (Front End C writes the total)."""
-        processor.apply_add_credit(add_credit("buyer01", 150.0))
-        assert processor.users["buyer01"].credit == 150.0
+    """Method: TransactionProcessor.apply_add_credit (statement coverage)."""
 
-    def test_ac2_user_does_not_exist(self, processor, capsys):
-        """AC-2 (F1): add credit for a user who doesn't exist is reported, not a crash."""
-        processor.apply_add_credit(add_credit("ghost", 10.0))
+    def test_tp_23_sets_new_total(self, processor):
+        """TP-23: the 06 amount is the user's new total (Front End C), so it replaces the balance."""
+        processor.apply_add_credit(make_txn("06", username="buyer01", amount=130.0))
+        assert processor.users["buyer01"].credit == 130.0
+
+    def test_tp_24_missing_user_logged_not_crash(self, processor, capsys):
+        """TP-24: adding credit to a user who no longer exists is logged, not a crash."""
+        processor.apply_add_credit(make_txn("06", username="ghost", amount=130.0))
         assert "ghost" not in processor.users
-        assert "user ghost does not exist" in capsys.readouterr().out
-
-    @pytest.mark.xfail(reason="F3, known limitation: the 06 line holds Front End C's new total, "
-                              "not the amount added, so the Back End can't re-apply only the "
-                              "added amount after it rejected an earlier transaction")
-    def test_ac3_rejected_buy_then_add_credit(self, processor):
-        """AC-3 (F3): buyer01 (50.00) buys Hades for 25.00, but the Back End rejects it
-        (seller at max credit). The Front End thought the balance was 25.00 and wrote
-        06 with 125.00 after adding 100.00. The right balance is 150.00."""
-        processor.users["seller01"].credit = MAX_CREDIT
-        processor.apply_buy(buy("Hades", "seller01", "buyer01", 25.0))
-        processor.apply_add_credit(add_credit("buyer01", 125.0))
-        assert processor.users["buyer01"].credit == 150.0
-
-
-class TestFindUser:
-    """find_user (added in Phase 5 as part of the F1 fix)."""
-
-    def test_fu1_existing_user(self, processor, capsys):
-        """FU-1: an existing user is returned and nothing is printed."""
-        assert processor.find_user("admin01", create("x", "FS")).username == "admin01"
-        assert capsys.readouterr().out == ""
-
-    def test_fu2_missing_user(self, processor, capsys):
-        """FU-2: a missing user returns None and prints a constraint error with the line."""
-        transaction = sell("Portal", "ghost", 1.0)
-        assert processor.find_user("ghost", transaction) is None
-        assert capsys.readouterr().out == (
-            f"ERROR: Constraint: user ghost does not exist {transaction.line}\n")
-
-
-class TestFindGame:
-    """find_game (added in Phase 5 for the F4/F6 fixes)."""
-
-    def test_fg1_game_for_sale(self, processor):
-        """FG-1: a game for sale is found (return inside loop)."""
-        assert processor.find_game("Hades").seller == "seller01"
-
-    def test_fg2_game_not_for_sale(self, processor):
-        """FG-2: an unknown game gives None (loop ends, return None)."""
-        assert processor.find_game("Portal") is None
-
-
-class TestOwnsGame:
-    """owns_game (added in Phase 5 for the F6 fix)."""
-
-    def test_og1_owner_has_game(self, processor):
-        """OG-1: buyer01 owns Celeste."""
-        assert processor.owns_game("buyer01", "Celeste") is True
-
-    def test_og2_other_user_does_not(self, processor):
-        """OG-2: admin01 doesn't own Celeste."""
-        assert processor.owns_game("admin01", "Celeste") is False
+        assert "does not exist" in error_lines(capsys)[0]
 
 
 class TestTransferCredit:
-    def test_tc1_moves_money(self, processor):
-        """TC-1: payer goes down, payee goes up, returns True."""
-        payer, payee = processor.users["buyer01"], processor.users["seller01"]
-        assert processor.transfer_credit(payer, payee, 30.0, buy("x", "y", "z", 30.0)) is True
-        assert (payer.credit, payee.credit) == (20.0, 50.0)
+    """Method: TransactionProcessor.transfer_credit (statement coverage: both branches)."""
 
-    def test_tc2_negative_balance_rejected(self, processor, capsys):
-        """TC-2: payer can't go below zero; returns False and nothing moves."""
-        payer, payee = processor.users["seller01"], processor.users["buyer01"]
-        assert processor.transfer_credit(payer, payee, 20.01, refund("b", "s", 20.01)) is False
-        assert (payer.credit, payee.credit) == (20.0, 50.0)
-        assert "seller01 would have a negative balance" in capsys.readouterr().out
+    def test_tp_25_transfer_succeeds(self, processor):
+        """TP-25: money moves and True is returned."""
+        payer, payee = User("a", "FS", 50.0), User("b", "FS", 0.0)
+        assert processor.transfer_credit(payer, payee, 20.0, make_txn("04")) is True
+        assert (payer.credit, payee.credit) == (30.0, 20.0)
 
-    def test_tc3_exact_balance_allowed(self, processor):
-        """TC-3: paying exactly the whole balance leaves 0.00 and is allowed (boundary)."""
-        payer, payee = processor.users["seller01"], processor.users["buyer01"]
-        assert processor.transfer_credit(payer, payee, 20.0, refund("b", "s", 20.0)) is True
+    def test_tp_26_insufficient_credit_rejected(self, processor, capsys):
+        """TP-26: payer short of funds -> nothing moves, False returned, error names the payer."""
+        payer, payee = User("a", "FS", 10.0), User("b", "FS", 0.0)
+        assert processor.transfer_credit(payer, payee, 20.0, make_txn("04")) is False
+        assert (payer.credit, payee.credit) == (10.0, 0.0)
+        assert "a would have a negative balance" in error_lines(capsys)[0]
+
+    def test_tp_27_exact_balance_allowed(self, processor):
+        """TP-27: spending the whole balance leaves exactly zero (boundary)."""
+        payer, payee = User("a", "FS", 20.0), User("b", "FS", 0.0)
+        assert processor.transfer_credit(payer, payee, 20.0, make_txn("04")) is True
         assert payer.credit == 0.0
 
-    def test_tc4_cents_do_not_drift_and_block_a_valid_buy(self, processor):
-        """TC-4 (F2): 0.30 paid as three 0.10 payments must all succeed and leave 0.00.
-        With plain floats the balance becomes 0.0999... before the third, so it is rejected."""
-        payer = User("cents", "FS", 0.30)
-        payee = processor.users["seller01"]
-        results = [processor.transfer_credit(payer, payee, 0.10, buy("x", "y", "z", 0.10))
-                   for _ in range(3)]
-        assert results == [True, True, True]
+    def test_tp_28_cents_add_up_exactly(self, processor, capsys):
+        """TP-28: $0.30 pays $0.10 then $0.20; the second payment must not be rejected."""
+        payer, payee = User("a", "FS", 0.30), User("b", "FS", 0.0)
+        assert processor.transfer_credit(payer, payee, 0.10, make_txn("04")) is True
+        assert processor.transfer_credit(payer, payee, 0.20, make_txn("04")) is True
         assert payer.credit == 0.0
+        assert error_lines(capsys) == []
 
-    def test_tc5_ten_small_payments_leave_exact_zero(self, processor):
-        """TC-5 (F2): 1.00 paid out as ten 0.10 payments leaves exactly 0.00."""
-        payer = User("cents", "FS", 1.00)
-        for _ in range(10):
-            processor.transfer_credit(payer, processor.users["seller01"], 0.10,
-                                      buy("x", "y", "z", 0.10))
-        assert payer.credit == 0.0
-
-    def test_tc6_payee_over_max_credit_rejected(self, processor, capsys):
-        """TC-6 (F8): payee would end above 999,999.99, which doesn't fit the 9-char field."""
-        payee = User("rich", "FS", MAX_CREDIT)
-        payer = processor.users["buyer01"]
-        assert processor.transfer_credit(payer, payee, 0.01, refund("r", "b", 0.01)) is False
-        assert (payer.credit, payee.credit) == (50.0, MAX_CREDIT)
-        assert "rich would go over the maximum credit" in capsys.readouterr().out
-
-    def test_tc7_payee_exactly_at_max_allowed(self, processor):
-        """TC-7: reaching exactly 999,999.99 is allowed (boundary)."""
-        payee = User("rich", "FS", MAX_CREDIT - 10.0)
-        assert processor.transfer_credit(processor.users["buyer01"], payee, 10.0,
-                                         refund("r", "b", 10.0)) is True
-        assert payee.credit == MAX_CREDIT
+    def test_tp_29_payee_over_maximum_credit_rejected(self, processor, capsys):
+        """TP-29: a payment that would push the payee past $999,999.99 is logged and skipped
+        (it would not fit the 9-character credit field)."""
+        payer, payee = User("a", "FS", 100.0), User("b", "SS", 999950.0)
+        assert processor.transfer_credit(payer, payee, 60.0, make_txn("04")) is False
+        assert (payer.credit, payee.credit) == (100.0, 999950.0)
+        assert "maximum credit" in error_lines(capsys)[0]
 
 
 class TestReportFailure:
-    def test_rp1_prints_error_description_and_line(self, processor, capsys):
-        """RP-1: output is exactly 'ERROR: <description> <transaction line>'."""
-        transaction = create("newbie", "FS", 0.0)
-        processor.report_failure("Constraint: example", transaction)
-        assert capsys.readouterr().out == f"ERROR: Constraint: example {transaction.line}\n"
+    """Method: TransactionProcessor.report_failure (statement coverage)."""
+
+    def test_tp_30_prints_error_with_transaction_line(self, processor, capsys):
+        """TP-30: the message is 'ERROR: <description> <transaction line>'."""
+        processor.report_failure("Constraint: example", make_txn("04", line="04 the line"))
+        assert capsys.readouterr().out == "ERROR: Constraint: example 04 the line\n"
+
+
+class TestFindUser:
+    """Method: TransactionProcessor.find_user (statement coverage: found and missing).
+
+    Added in the Run 1 fix for the missing-user crashes (TP-14, TP-18, TP-19, TP-22, TP-24).
+    """
+
+    def test_tp_31_existing_user_returned(self, processor, capsys):
+        """TP-31: an existing user is returned and nothing is printed."""
+        assert processor.find_user("admin01", make_txn("06")) is processor.users["admin01"]
+        assert capsys.readouterr().out == ""
+
+    def test_tp_32_missing_user_logged(self, processor, capsys):
+        """TP-32: a missing user returns None and logs 'user <name> does not exist'."""
+        assert processor.find_user("ghost", make_txn("06", line="06 ghost")) is None
+        assert error_lines(capsys) == ["ERROR: Constraint: user ghost does not exist 06 ghost"]

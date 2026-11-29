@@ -179,8 +179,8 @@ class TransactionFile:
             list[Session]: the sessions, in the order the Front End wrote them.
 
         Raises:
-            BackEndInputError: if the file is missing, a line has an unknown code, or
-                there are transactions after the last 00 line.
+            BackEndInputError: if the file is missing, a line has an unknown code,
+                or transactions follow the last 00 line (the file must end with one).
         """
         sessions = []
         session_transactions = []
@@ -193,9 +193,8 @@ class TransactionFile:
                 sessions.append(Session(session_transactions))
                 session_transactions = []
         if session_transactions:
-            # Phase 5 failure F7: these lines used to be dropped without a word.
-            raise BackEndInputError(
-                "Fatal: transactions after the last end of session (00) line in", self.file_path)
+            raise BackEndInputError("Fatal: transactions after the last 00 line in",
+                                    self.file_path)
         return sessions
 
     def parse_transaction(self, line):

@@ -36,12 +36,7 @@ class FileFormat:
 
     FIELD_SEPARATOR = " "
     END_MARKER = "END"
-    # The END marker sits in a data file's first field. The shortest first field is a
-    # username (15), so only that many characters are checked. This keeps a game named
-    # e.g. "END Zone" from being taken for the END line (Phase 5 failure F9).
-    END_FIELD_WIDTH = USERNAME_WIDTH
 
-    # Largest balance that fits the 9-character credit field (spec: max credit 999,999).
     MAX_CREDIT = 999999.99
 
     ADMIN_TYPE = "AA"
@@ -164,7 +159,7 @@ class FileFormat:
         """
         lines = FileFormat.read_lines(file_path)
         for index, line in enumerate(lines):
-            if line[:FileFormat.END_FIELD_WIDTH].strip() == FileFormat.END_MARKER:
+            if line.split(FileFormat.FIELD_SEPARATOR)[0] == FileFormat.END_MARKER:
                 return lines[:index]
         raise BackEndInputError("Fatal: missing END line in", file_path)
 

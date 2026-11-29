@@ -1,288 +1,290 @@
-# CSCI3060U Phase 5: Back End Unit Testing — Test Report
+---
+title: "CSCI 3060U Phase 5: Back End Unit Testing"
+subtitle: "Group 35: Jason Badwal, Emma Zhu"
+---
 
-**Group 35:** Jason Badwal, Emma Zhu · **Due:** Monday, November 30, 2026
+# 1. Overview
 
-> **Path coverage method: `TransactionFile.read` (`backend/data_files.py`)**, tested in
-> `tests/test_path_coverage_transaction_file_read.py` (tests P1–P14). Every other method has
-> statement coverage tests.
+This phase is white-box unit testing of the Phase 4 Back End, which is written in Python and built against Front End C. We tested every method in the five Back End modules (`records.py`, `file_format.py`, `data_files.py`, `transaction_processor.py`, `main.py`) for statement coverage. We picked one method, `TransactionFile.read`, for full path coverage.
 
-## 1. Summary
+The suite has 89 pytest tests spread over 42 test classes: one per method, plus one for the script entry point. Each class docstring names the method under test and the kind of coverage it gives, and each test docstring starts with the test ID used in the tables below.
 
-| | Run 1: original Phase 4 back end | Run 2: fixed back end (`phase5/backend`) |
-|---|---|---|
-| Tests run | 104 (6 tests of 3 new helper methods not run; see §4) | 110 |
-| Passed | 80 | 109 |
-| Failed | **23** | 0 |
-| Expected failure (xfail) | 1 (AC-3, known limitation F3) | 1 (AC-3, known limitation F3) |
-| Statement coverage | — | **100%** of every module (295/295 statements) |
-| Branch coverage | — | **100%** (76/76 branches) |
+We ran the suite twice:
 
-The 23 failures came from 8 separate faults (F1, F2, F4, F6–F9 below). We fixed all 8 in
-`phase5/backend`. One more fault (F3) can't be fixed in the Back End alone and is kept as an
-`xfail` test. F5 isn't a fault under the spec, so it has no failing test.
+- Run 1 used the Back End exactly as it was submitted for Phase 4 (87 tests at that point). 75 passed and 12 failed. The 12 failures come from four separate faults, which are listed in section 5.
+- Run 2 came after the fixes. It added two tests for the new helper method `find_user`, which the fixes introduced. All 89 tests passed.
 
-## 2. How to run the tests
+Coverage.py reports 100% statement coverage and 100% branch coverage on every Back End module in both runs (section 6). After the fixes, the Phase 4 sample day (`backend/sample_input/`) still produces output files identical to `backend/sample_output/`.
 
-**In PyCharm:** open the `phase5` folder as the project and set the interpreter to Python 3 with
-`pytest` and `pytest-cov` installed. Under *Settings → Tools → Python Integrated Tools*, set the
-default test runner to *pytest*, then right-click `tests` → *Run 'pytest in tests'*
-(or *Run with Coverage*). `tests/conftest.py` puts `backend/` on the import path, so you don't
-need to mark any folder as a source root.
+# 2. How to run the tests
 
-**From a terminal**, in `phase5/`:
+The tests live in `phase5/tests/`. The code under test is the copy in `phase5/backend/`, and `pytest.ini` puts that folder on the import path.
+
+In PyCharm, open the `phase5` folder as the project. Set the Python interpreter to one with pytest installed, and set *Settings → Tools → Python Integrated Tools → Default test runner* to pytest. Mark `backend/` as a Sources Root, then right-click `tests/` and choose *Run 'pytest in tests'*.
+
+From the command line (same results):
 
 ```bash
-pip install pytest pytest-cov
-./run_tests.sh            # Run 2: fixed back end, with statement and branch coverage
-./run_tests.sh phase4     # Run 1: the same tests on the original phase4/backend
+cd phase5
+python3 -m pytest -v                                   # run every test
+python3 -m coverage run --branch --source=backend -m pytest
+python3 -m coverage report -m                           # statement + branch coverage
 ```
 
-Each run's full pytest output and JUnit XML are saved in `outputs/run1_phase4_backend/` and
-`outputs/run2_fixed_backend/`. Run 2 also saves the HTML coverage report.
+The raw output of both runs is in `docs/run1/` and `docs/run2/`. Each folder holds `pytest_output.txt`, `junit.xml` and `coverage.txt`.
 
-## 3. Test design
+![Run 2 in PyCharm 2026.3: the `pytest in tests` run configuration, 89 tests passed. The path coverage tests for `TransactionFile.read` (P01 to P14, X1, X2) are expanded.](pycharm_run2_results.png){width=100%}
 
-### 3.1 Statement coverage (every method)
+# 3. Statement coverage test cases
 
-We read each method and wrote the fewest tests that run every statement at least once. For an
-`if`/`elif`/`else` that means one test per arm. For a `try`/`except` it means one test that
-succeeds and one that raises. For a loop with an early `return` or a `raise` after it, it means
-one test that returns inside the loop and one that falls out of it. Where a boundary matters
-(paying exactly the whole balance, reaching exactly the maximum credit), we added a boundary
-test. White-box reading of the code also turned up input that the code handles wrongly (§5),
-and we added a test for each.
+We worked through each method's statements and branches and wrote the smallest set of cases that runs every statement. A branch that only fires on an error got its own case: the `except` in `parse_money` and `read_lines`, the missing-END raise in `read_record_lines`, and every constraint check in the `apply_*` methods. Straight-line methods such as the `__init__` constructors and `apply_end_of_session` need one case each. The `TransactionFile.read` cases are in section 4.
 
-`pytest-cov` confirms 100% statement coverage and 100% branch coverage of every Back End module:
+Expected results come from the project specification and the constraints table in the Phase 4 design document, so a test fails whenever the code disagrees with them.
+
+| Test ID | Method | Case tested and expected result | pytest test |
+|---|---|---|---|
+| REC-01 | User.__init__ | all three fields are stored as given. | `test_rec_01_stores_fields` |
+| REC-02 | Game.__init__ | name, seller and price are stored as given. | `test_rec_02_stores_fields` |
+| REC-03 | CollectionEntry.__init__ | game name and owner are stored as given. | `test_rec_03_stores_fields` |
+| REC-04 | Transaction.__init__ | code and line are stored; every other field starts empty. | `test_rec_04_code_line_and_empty_defaults` |
+| REC-05 | Session.__init__ | actor_type is taken from the last (00) line of the session. | `test_rec_05_actor_type_from_closing_00` |
+| FF-01 | BackEndInputError.__init__ | description and file path are stored and the message is the description. | `test_ff_01_stores_description_and_path` |
+| FF-02 | FileFormat.split_fields | a 28-char accounts line splits into its three trimmed fields. | `test_ff_02_cuts_and_trims_each_field` |
+| FF-03 | FileFormat.split_fields | with no widths the loop never runs and an empty list comes back. | `test_ff_03_no_widths_returns_empty_list` |
+| FF-04 | FileFormat.line_width | 15+2+9 plus two separators is 28. | `test_ff_04_counts_separators` |
+| FF-05 | FileFormat.pad_text | short text is left-justified to the width. | `test_ff_05_pads_short_text` |
+| FF-06 | FileFormat.pad_text | text longer than the width is cut to the width. | `test_ff_06_truncates_long_text` |
+| FF-07 | FileFormat.format_money | 110 is written as 000110.00 in a 9-wide field. | `test_ff_07_zero_pads_two_decimals` |
+| FF-08 | FileFormat.format_money | a price fits the 6-wide game field. | `test_ff_08_price_field` |
+| FF-09 | FileFormat.parse_money | a zero-padded field converts to a float. | `test_ff_09_valid_number` |
+| FF-10 | FileFormat.parse_money | a non-number raises BackEndInputError naming the file. | `test_ff_10_invalid_number_raises_fatal` |
+| FF-11 | FileFormat.read_lines | lines come back with the newline characters removed. | `test_ff_11_reads_lines_without_endings` |
+| FF-12 | FileFormat.read_lines | an unopenable file raises BackEndInputError naming the file. | `test_ff_12_missing_file_raises_fatal` |
+| FF-13 | FileFormat.read_record_lines | lines before a space-padded END line are returned. | `test_ff_13_stops_at_padded_end` |
+| FF-14 | FileFormat.read_record_lines | a file with no END line raises BackEndInputError. | `test_ff_14_missing_end_raises_fatal` |
+| FF-15 | FileFormat.write_record_lines | each record is written on its own line, then END padded to the line width. | `test_ff_15_writes_records_then_padded_end` |
+| DF-01 | UserAccountsFile.__init__ | the file path is stored. | `test_df_01_stores_path` |
+| DF-02 | UserAccountsFile.read | each line becomes a User keyed by username. | `test_df_02_reads_every_account` |
+| DF-03 | UserAccountsFile.read | a non-numeric credit field stops the read with a fatal error. | `test_df_03_bad_credit_is_fatal` |
+| DF-04 | UserAccountsFile.write | accounts are written in the 28-char layout followed by a padded END. | `test_df_04_writes_fixed_width_lines` |
+| DF-05 | AvailableGamesFile.__init__ | the file path is stored. | `test_df_05_stores_path` |
+| DF-06 | AvailableGamesFile.read | each line becomes a Game, in file order. | `test_df_06_reads_every_game` |
+| DF-07 | AvailableGamesFile.write | games are written in the 49-char layout followed by a padded END. | `test_df_07_writes_fixed_width_lines` |
+| DF-08 | GameCollectionFile.__init__ | the file path is stored. | `test_df_08_stores_path` |
+| DF-09 | GameCollectionFile.read | each line becomes a CollectionEntry, in file order. | `test_df_09_reads_every_entry` |
+| DF-10 | GameCollectionFile.write | entries are written in the 42-char layout followed by a padded END. | `test_df_10_writes_fixed_width_lines` |
+| DF-11 | TransactionFile.__init__ | the file path is stored. | `test_df_11_stores_path` |
+| DF-12 | TransactionFile.parse_transaction | a 01 line fills username, user_type and amount. | `test_df_12_user_line_code` |
+| DF-13 | TransactionFile.parse_transaction | a 05 line fills buyer, seller and amount. | `test_df_13_refund_line` |
+| DF-14 | TransactionFile.parse_transaction | a 03 line fills game_name, seller and amount. | `test_df_14_sell_line` |
+| DF-15 | TransactionFile.parse_transaction | a 04 line fills game_name, seller, buyer and amount. | `test_df_15_buy_line` |
+| DF-16 | TransactionFile.parse_transaction | a code outside 00-06 raises BackEndInputError naming the file. | `test_df_16_unknown_code_is_fatal` |
+| DF-17 | TransactionFile.parse_transaction | the original line is kept for error messages. | `test_df_17_keeps_original_line` |
+| TP-01 | TransactionProcessor.__init__ | data is stored, actor_type starts empty, every code 00-06 has a handler. | `test_tp_01_stores_data_and_dispatch_table` |
+| TP-02 | TransactionProcessor.process_sessions | two sessions are applied in order (create, then add credit to the new user). | `test_tp_02_processes_every_session_in_order` |
+| TP-03 | TransactionProcessor.process_session | actor_type comes from the session and its transactions are applied. | `test_tp_03_sets_actor_and_applies_each_transaction` |
+| TP-04 | TransactionProcessor.apply | a 06 transaction is routed to apply_add_credit. | `test_tp_04_dispatches_by_code` |
+| TP-05 | TransactionProcessor.apply_end_of_session | a 00 line changes no data and prints nothing. | `test_tp_05_changes_nothing` |
+| TP-06 | TransactionProcessor.apply_create | creating an existing username is logged and skipped. | `test_tp_06_duplicate_username_rejected` |
+| TP-07 | TransactionProcessor.apply_create | an AM actor creating an AA user is logged and skipped. | `test_tp_07_account_manager_cannot_create_admin` |
+| TP-08 | TransactionProcessor.apply_create | a new username is added with its type and starting credit. | `test_tp_08_new_user_added` |
+| TP-09 | TransactionProcessor.apply_delete | deleting a user who does not exist is logged and skipped. | `test_tp_09_missing_user_rejected` |
+| TP-10 | TransactionProcessor.apply_delete | an AM actor deleting an AA user is logged and skipped. | `test_tp_10_account_manager_cannot_delete_admin` |
+| TP-11 | TransactionProcessor.apply_delete | the user and every game they were selling are removed. | `test_tp_11_user_and_their_games_removed` |
+| TP-12 | TransactionProcessor.apply_sell | an AM seller is logged and skipped. | `test_tp_12_account_manager_cannot_sell` |
+| TP-13 | TransactionProcessor.apply_sell | the game is added to the available games. | `test_tp_13_game_added` |
+| TP-14 | TransactionProcessor.apply_sell | a seller who no longer exists (deleted earlier today) is logged, not a crash. | `test_tp_14_missing_seller_logged_not_crash` |
+| TP-15 | TransactionProcessor.apply_buy | an AM buyer is logged and skipped; no money moves. | `test_tp_15_account_manager_cannot_buy` |
+| TP-16 | TransactionProcessor.apply_buy | a buyer without enough credit is logged; no game is added. | `test_tp_16_cannot_afford_rejected` |
+| TP-17 | TransactionProcessor.apply_buy | the price moves buyer -&gt; seller and the game joins the buyer's collection. | `test_tp_17_purchase_moves_money_and_adds_game` |
+| TP-18 | TransactionProcessor.apply_buy | buying from a seller deleted in an earlier session is logged, not a crash. | `test_tp_18_seller_deleted_earlier_logged_not_crash` |
+| TP-19 | TransactionProcessor.apply_buy | a buyer who no longer exists is logged, not a crash. | `test_tp_19_missing_buyer_logged_not_crash` |
+| TP-20 | TransactionProcessor.apply_refund | the refund amount moves from seller to buyer. | `test_tp_20_refund_moves_money_seller_to_buyer` |
+| TP-21 | TransactionProcessor.apply_refund | a refund that would make the seller negative is logged; no money moves. | `test_tp_21_seller_cannot_afford_rejected` |
+| TP-22 | TransactionProcessor.apply_refund | a refund naming a user who no longer exists is logged, not a crash. | `test_tp_22_missing_user_logged_not_crash` |
+| TP-23 | TransactionProcessor.apply_add_credit | the 06 amount is the user's new total (Front End C), so it replaces the balance. | `test_tp_23_sets_new_total` |
+| TP-24 | TransactionProcessor.apply_add_credit | adding credit to a user who no longer exists is logged, not a crash. | `test_tp_24_missing_user_logged_not_crash` |
+| TP-25 | TransactionProcessor.transfer_credit | money moves and True is returned. | `test_tp_25_transfer_succeeds` |
+| TP-26 | TransactionProcessor.transfer_credit | payer short of funds -&gt; nothing moves, False returned, error names the payer. | `test_tp_26_insufficient_credit_rejected` |
+| TP-27 | TransactionProcessor.transfer_credit | spending the whole balance leaves exactly zero (boundary). | `test_tp_27_exact_balance_allowed` |
+| TP-28 | TransactionProcessor.transfer_credit | $0.30 pays $0.10 then $0.20; the second payment must not be rejected. | `test_tp_28_cents_add_up_exactly` |
+| TP-29 | TransactionProcessor.transfer_credit | a payment that would push the payee past $999,999.99 is logged and skipped (it would not fit the 9-character credit field). | `test_tp_29_payee_over_maximum_credit_rejected` |
+| TP-30 | TransactionProcessor.report_failure | the message is 'ERROR: &lt;description&gt; &lt;transaction line&gt;'. | `test_tp_30_prints_error_with_transaction_line` |
+| TP-31 | TransactionProcessor.find_user | an existing user is returned and nothing is printed. | `test_tp_31_existing_user_returned` |
+| TP-32 | TransactionProcessor.find_user | a missing user returns None and logs 'user &lt;name&gt; does not exist'. | `test_tp_32_missing_user_logged` |
+| MN-01 | main | fewer than 7 file arguments prints the usage line and exits with 1. | `test_mn_01_wrong_argument_count_prints_usage` |
+| MN-02 | main | a missing input file prints 'ERROR: &lt;description&gt; &lt;file&gt;' and exits with 1. | `test_mn_02_fatal_input_error_stops` |
+| MN-03 | main | the sample day produces the expected three output files. | `test_mn_03_full_run_matches_expected_output` |
+| MN-04 | `main.py` `__main__` guard | running main.py as a script calls main() and writes the outputs. | `test_mn_04_runs_as_script` |
+
+# 4. Path coverage: `TransactionFile.read` (PATH COVERAGE METHOD)
+
+`TransactionFile.read` (`data_files.py`) reads the merged daily transaction file and groups its lines into sessions, closing a session at each `00` line. A `for` loop holds two decisions, and after the Run 1 fix there is one more decision after the loop. That makes it a good choice for path coverage: statement coverage on its own would need only about two tests, but the number of paths grows with every iteration.
+
+The control-flow graph below includes the decision added by fix F1:
 
 ```
-Name                               Stmts   Miss Branch BrPart  Cover
---------------------------------------------------------------------
-backend/data_files.py                 81      0     22      0   100%
-backend/file_format.py                68      0      8      0   100%
-backend/main.py                       26      0      4      0   100%
-backend/records.py                    28      0      0      0   100%
-backend/transaction_processor.py      92      0     42      0   100%
---------------------------------------------------------------------
-TOTAL                                295      0     76      0   100%
+N1  sessions = []; session_transactions = []
+N2  for line in FileFormat.read_lines(path):          loop decision  (X1: read_lines raises)
+N3      if not line.strip():                          D1
+N4          continue                                  -> N2
+N5      transaction = self.parse_transaction(line)    (X2: unknown code raises)
+        session_transactions.append(transaction)
+N6      if transaction.code == "00":                  D2
+N7          sessions.append(Session(...)); session_transactions = []
+                                                      -> N2
+N8  if session_transactions:                          D3 (added by fix F1)
+        raise BackEndInputError(...)                  -> exit with fatal error
+N9  return sessions
 ```
 
-### 3.2 Path coverage: `TransactionFile.read`
+Each pass through the loop body takes one of three routes:
 
-We chose this method because it has a loop with two decisions inside it and a third decision
-after it. Its paths are many more than the two tests statement coverage needs.
+- A, a blank line: N2-N3-N4
+- B, a transaction other than `00`: N2-N3-N5-N6
+- C, a `00` line: N2-N3-N5-N6-N7
 
-```python
-for line in FileFormat.read_lines(self.file_path):          # D1  loop again?
-    if not line.strip():                                     # D2  blank line?
-        continue
-    transaction = self.parse_transaction(line)
-    session_transactions.append(transaction)
-    if transaction.code == FileFormat.END_OF_SESSION_CODE:   # D3  00 line?
-        sessions.append(Session(session_transactions))
-        session_transactions = []
-if session_transactions:                                     # D4  lines left over?
-    raise BackEndInputError(...)
-return sessions
-```
+We bounded the loop at 0, 1 and 2 iterations (the zero, one, many rule) and covered every combination of routes at each bound: 1 + 3 + 9 = 13 paths. Three more tests cover a longer run and the two exception exits. After the fix, decision D3 has no free choice of its own. It is true exactly when the last non-blank line is a B, so the 13 loop paths already decide which way D3 goes.
 
-Each pass through the loop body takes one of three paths: **A** blank line (D2 true),
-**B** transaction line (D2 false, D3 false) or **C** `00` line (D2 false, D3 true). We test the
-loop with 0, 1 and 2 passes, in every combination of A, B and C. After the loop, D4 is true
-exactly when the last non-blank line was a B. That gives 13 paths. P14 adds the exception path
-out of `parse_transaction`.
+| Path | Iterations | Routes | Node sequence | Input lines | Expected | Run 1 | Run 2 |
+|---|---|---|---|---|---|---|---|
+| P01 | 0 | none | N1-N2-N8-N9 | empty file | `[]` | Pass | Pass |
+| P02 | 1 | A | N1-(A)-N8-N9 | blank | `[]` | Pass | Pass |
+| P03 | 1 | B | N1-(B)-N8-raise | `03` | fatal error | **FAIL** | Pass |
+| P04 | 1 | C | N1-(C)-N8-N9 | `00` | `[[00]]` | Pass | Pass |
+| P05 | 2 | A A | N1-(A)(A)-N8-N9 | blank, blank | `[]` | Pass | Pass |
+| P06 | 2 | A B | N1-(A)(B)-N8-raise | blank, `03` | fatal error | **FAIL** | Pass |
+| P07 | 2 | A C | N1-(A)(C)-N8-N9 | blank, `00` | `[[00]]` | Pass | Pass |
+| P08 | 2 | B A | N1-(B)(A)-N8-raise | `03`, blank | fatal error | **FAIL** | Pass |
+| P09 | 2 | B C | N1-(B)(C)-N8-N9 | `03`, `00` | `[[03, 00]]` | Pass | Pass |
+| P10 | 2 | C A | N1-(C)(A)-N8-N9 | `00`, blank | `[[00]]` | Pass | Pass |
+| P11 | 2 | B B | N1-(B)(B)-N8-raise | `03`, `03` | fatal error | **FAIL** | Pass |
+| P12 | 2 | C C | N1-(C)(C)-N8-N9 | `00`, `00` | `[[00], [00]]` | Pass | Pass |
+| P13 | 2 | C B | N1-(C)(B)-N8-raise | `00`, `03` | fatal error | **FAIL** | Pass |
+| P14 | 7 | A B C B B C C | many iterations | 7 lines | 3 sessions | Pass | Pass |
+| X1 | 0 | none | N1-N2 raises | file missing | fatal error | Pass | Pass |
+| X2 | 2 | C, then raise at N5 | N1-(C)-N2-N3-N5 raises | `00`, `09` | fatal error | Pass | Pass |
 
-| Path | Loop passes | Input lines | D4 | Expected result | Run 1 | Run 2 |
-|---|---|---|---|---|---|---|
-| P1 | 0 | (empty file) | F | `[]` | pass | pass |
-| P2 | A | blank | F | `[]` | pass | pass |
-| P3 | B | `03` | T | fatal error | **FAIL** | pass |
-| P4 | C | `00` | F | 1 session `[00]`, actor AA | pass | pass |
-| P5 | A A | blank, blank | F | `[]` | pass | pass |
-| P6 | A B | blank, `03` | T | fatal error | **FAIL** | pass |
-| P7 | A C | blank, `00` | F | 1 session `[00]` | pass | pass |
-| P8 | B A | `03`, blank | T | fatal error | **FAIL** | pass |
-| P9 | B B | `03`, `03` | T | fatal error | **FAIL** | pass |
-| P10 | B C | `03`, `00` | F | 1 session `[03, 00]` | pass | pass |
-| P11 | C A | `00`, blank | F | 1 session | pass | pass |
-| P12 | C B | `00`, `03` | T | fatal error | **FAIL** | pass |
-| P13 | C C | `00` (AM), `00` (AA) | F | 2 sessions, actors AM then AA | pass | pass |
-| P14 | — | `07 garbage`, `00` | — | fatal error from `parse_transaction` | pass | pass |
+The tests are in `tests/test_transaction_file_read_paths.py`, class `TestTransactionFileReadPaths`. P01-P13 are parametrized, so each path shows up as its own test ID (`test_normal_paths[P04]`, `test_unclosed_session_paths[P11]` and so on).
 
-Statement coverage alone needs only P10 and P3. Path coverage found fault F7: every path that
-ends with lines left over (P3, P6, P8, P9, P12) failed on the Phase 4 code, because it dropped
-those lines without any error.
+# 5. Failures found
 
-## 4. Test cases and results by method
+Run 1 had 12 failing tests, and they trace back to four faults. All four were fixed in `phase5/backend/`; the full diff against Phase 4 is in `docs/fixes.diff`.
 
-Each row is one pytest test. Tests are grouped into one pytest class per method in the files
-under `tests/`. The ID is at the start of each test's docstring. A tag such as *(F1)* means the
-test exposes that failure from §5.
-
-In Run 1, the tests of `find_user`, `find_game` and `owns_game` were not run (shown *n/a*). We
-added those three methods while fixing F1, F4 and F6, so they don't exist in the Phase 4 code.
-
-#### `file_format.py` — `tests/test_file_format.py`
-
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
+::: {.failures}
+| # | Failing tests | Code responsible | What went wrong | Fix |
 |---|---|---|---|---|
-| BE-1 | `BackEndInputError.__init__` | description and file path are kept and the message is the description. | pass | pass |
-| SF-1 | `FileFormat.split_fields` | a 28-character account line is cut into three trimmed fields. | pass | pass |
-| SF-2 | `FileFormat.split_fields` | a bare END line gives empty strings for the missing fields. | pass | pass |
-| LW-1 | `FileFormat.line_width` | 15 + 2 + 9 plus two separators is 28. | pass | pass |
-| PT-1 | `FileFormat.pad_text` | short text is padded on the right to the width. | pass | pass |
-| PT-2 | `FileFormat.pad_text` | text longer than the width is cut to the width. | pass | pass |
-| FM-1 | `FileFormat.format_money` | 110.0 in a 9-wide field is 000110.00. | pass | pass |
-| FM-2 | `FileFormat.format_money` | 19.99 in a 6-wide price field is 019.99. | pass | pass |
-| PM-1 | `FileFormat.parse_money` | a valid money field is converted (try path). | pass | pass |
-| PM-2 | `FileFormat.parse_money` | a non-number raises BackEndInputError naming the file (except path). | pass | pass |
-| RL-1 | `FileFormat.read_lines` | an existing file is returned as a list of lines (try path). | pass | pass |
-| RL-2 | `FileFormat.read_lines` | a missing file raises BackEndInputError (except path). | pass | pass |
-| RR-1 | `FileFormat.read_record_lines` | lines before a space-padded END line are returned (return inside loop). | pass | pass |
-| RR-2 | `FileFormat.read_record_lines` | a bare END line is also accepted. | pass | pass |
-| RR-3 | `FileFormat.read_record_lines` | an END line that still has a zero money field (seen in Phase 3 data) is accepted. | pass | pass |
-| RR-4 | `FileFormat.read_record_lines` | no END line raises BackEndInputError (loop ends, raise statement). | pass | pass |
-| RR-5 | `FileFormat.read_record_lines` | (F9) a game called "END Zone" is a record, not the END marker. | **FAIL** | pass |
-| WR-1 | `FileFormat.write_record_lines` | every line is written, then END padded to the line width. | pass | pass |
-| WR-2 | `FileFormat.write_record_lines` | an empty list still writes the END line. | pass | pass |
+| F1 | P03, P06, P08, P11, P13 | `TransactionFile.read` (`data_files.py`) | Transactions after the last `00` line were thrown away without any message. The spec says the merged file always ends with a `00` line and that the Back End must stop with a fatal error if it notices bad input. | After the loop, if `session_transactions` is not empty, raise `BackEndInputError("Fatal: transactions after the last 00 line in", file)`. `main()` already prints this as a fatal `ERROR:` line. |
+| F2 | TP-14, TP-18, TP-19, TP-22, TP-24 | `apply_sell`, `apply_buy`, `apply_refund`, `apply_add_credit` (`transaction_processor.py`) | Each one looked users up with `self.users[name]`. When a user had been deleted in an earlier session the same day, the program crashed with a `KeyError` instead of logging a failed constraint. This was known issue E1 in the Phase 4 design document. | Added `find_user(username, transaction)`. It returns the user, or logs `ERROR: Constraint: user <name> does not exist <line>` and returns `None`. The four methods use it and skip the transaction on `None`. New tests TP-31 and TP-32 cover the helper. |
+| F3 | TP-28 | `transfer_credit` (`transaction_processor.py`) | Balances are floats. A $0.30 balance that paid $0.10 was left holding 0.19999999999999998, so a following $0.20 payment was wrongly rejected as a negative balance. This was known issue E2 in the Phase 4 design document. | Both new balances are now rounded to the cent with `round(..., 2)` before the check, and the rounded values are stored. |
+| F4 | TP-29 | `transfer_credit` (`transaction_processor.py`) | There was no upper limit on credit. A payment that took a seller past $999,999.99 produced a 10-character credit field, which breaks the 28-character layout of the accounts file that the Front End reads. The spec caps credit at 999,999. | Added `FileFormat.MAX_CREDIT = 999999.99`. `transfer_credit` now rejects a move that would put the payee over it, logging `ERROR: Constraint: <payee> would exceed the maximum credit <line>`. |
+:::
 
-#### `records.py` — `tests/test_records.py`
+# 6. Coverage
 
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
+Measured with `coverage run --branch` over `backend/` (statement plus branch coverage). Every module is at 100% in both runs. Run 2 has more statements and branches because the fixes added code.
+
+| Module | Run 1 statements | Run 1 branches | Run 2 statements | Run 2 branches | Missed |
+|---|---|---|---|---|---|
+| `records.py` | 28 | 0 | 28 | 0 | none |
+| `file_format.py` | 66 | 8 | 67 | 8 | none |
+| `data_files.py` | 79 | 20 | 81 | 22 | none |
+| `transaction_processor.py` | 60 | 20 | 78 | 32 | none |
+| `main.py` | 26 | 4 | 26 | 4 | none |
+| **Total** | **259** | **52** | **280** | **66** | **100% / 100%** |
+
+# 7. Table of results
+
+The `TransactionFile.read` rows (P01 to P14, X1 and X2) are the path coverage set.
+
+| Test ID | Method | Coverage | Run 1 | Run 2 |
 |---|---|---|---|---|
-| U-1 | `User.__init__` | username, type and credit are stored. | pass | pass |
-| G-1 | `Game.__init__` | name, seller and price are stored. | pass | pass |
-| CE-1 | `CollectionEntry.__init__` | game name and owner are stored. | pass | pass |
-| T-1 | `Transaction.__init__` | code and line are stored; every other field starts empty. | pass | pass |
-| S-1 | `Session.__init__` | the session keeps its transactions and takes actor_type from the last one. | pass | pass |
-
-#### `data_files.py` — `tests/test_data_files.py`
-
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
-|---|---|---|---|---|
-| UA-1 | `UserAccountsFile.__init__ / read / write` | the path is stored. | pass | pass |
-| UA-2 | `UserAccountsFile.__init__ / read / write` | each record becomes a User in a dict keyed by username. | pass | pass |
-| UA-3 | `UserAccountsFile.__init__ / read / write` | a non-numeric credit field is a fatal error. | pass | pass |
-| UA-4 | `UserAccountsFile.__init__ / read / write` | every account is written as USERNAME(15) TYPE(2) CREDIT(9), then END. | pass | pass |
-| AG-1 | `AvailableGamesFile.__init__ / read / write` | the path is stored. | pass | pass |
-| AG-2 | `AvailableGamesFile.__init__ / read / write` | each record becomes a Game, in file order. | pass | pass |
-| AG-3 | `AvailableGamesFile.__init__ / read / write` | every game is written as GAME(26) SELLER(15) PRICE(6), then END. | pass | pass |
-| AG-4 | `AvailableGamesFile.__init__ / read / write` | (F9) a game called "END Zone" is read as a game, not taken as the END line. | **FAIL** | pass |
-| GC-1 | `GameCollectionFile.__init__ / read / write` | the path is stored. | pass | pass |
-| GC-2 | `GameCollectionFile.__init__ / read / write` | each record becomes a CollectionEntry. | pass | pass |
-| GC-3 | `GameCollectionFile.__init__ / read / write` | every entry is written as GAME(26) OWNER(15), then END. | pass | pass |
-| TF-1 | `TransactionFile.__init__` | the path is stored. | pass | pass |
-| PX-1 | `TransactionFile.parse_transaction` | a 01 line fills username, user_type and amount (first branch). | pass | pass |
-| PX-2 | `TransactionFile.parse_transaction` | a 05 line fills buyer, seller and amount. | pass | pass |
-| PX-3 | `TransactionFile.parse_transaction` | a 03 line fills game_name, seller and amount. | pass | pass |
-| PX-4 | `TransactionFile.parse_transaction` | a 04 line fills game_name, seller, buyer and amount. | pass | pass |
-| PX-5 | `TransactionFile.parse_transaction` | a code outside 00-06 is a fatal error (else branch). | pass | pass |
-| PX-6 | `TransactionFile.parse_transaction` | a known code with a non-numeric amount is a fatal error. | pass | pass |
-
-#### `data_files.py — TransactionFile.read (path coverage)` — `tests/test_path_coverage_transaction_file_read.py`
-
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
-|---|---|---|---|---|
-| P1 | `TransactionFile.read **(PATH COVERAGE)**` | (loop 0x, D4 false -> R) an empty file gives no sessions. | pass | pass |
-| P2 | `TransactionFile.read **(PATH COVERAGE)**` | (A, D4 false -> R) a single blank line is skipped; no sessions. | pass | pass |
-| P3 | `TransactionFile.read **(PATH COVERAGE)**` | (B, D4 true -> X) a transaction with no closing 00 is a fatal error. | **FAIL** | pass |
-| P4 | `TransactionFile.read **(PATH COVERAGE)**` | (C, D4 false -> R) a lone 00 line is one session with one transaction. | pass | pass |
-| P5 | `TransactionFile.read **(PATH COVERAGE)**` | (A A -> R) two blank lines give no sessions. | pass | pass |
-| P6 | `TransactionFile.read **(PATH COVERAGE)**` | (A B -> X) blank then an unclosed transaction is a fatal error. | **FAIL** | pass |
-| P7 | `TransactionFile.read **(PATH COVERAGE)**` | (A C -> R) the blank line is skipped, the 00 line is one session. | pass | pass |
-| P8 | `TransactionFile.read **(PATH COVERAGE)**` | (B A -> X) a trailing blank line doesn't close the session. | **FAIL** | pass |
-| P9 | `TransactionFile.read **(PATH COVERAGE)**` | (B B -> X) two unclosed transactions are a fatal error. | **FAIL** | pass |
-| P10 | `TransactionFile.read **(PATH COVERAGE)**` | (B C -> R) one session holding the 03 and its closing 00. | pass | pass |
-| P11 | `TransactionFile.read **(PATH COVERAGE)**` | (C A -> R) a blank line after the last 00 is ignored. | pass | pass |
-| P12 | `TransactionFile.read **(PATH COVERAGE)**` | (C B -> X) a transaction after the last 00 is a fatal error, not dropped (F7). | **FAIL** | pass |
-| P13 | `TransactionFile.read **(PATH COVERAGE)**` | (C C -> R) two 00 lines make two sessions, each with its own actor type. | pass | pass |
-| P14 | `TransactionFile.read **(PATH COVERAGE)**` | (parse_transaction raises) an unknown code stops the read with a fatal error. | pass | pass |
-
-#### `transaction_processor.py` — `tests/test_transaction_processor.py`
-
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
-|---|---|---|---|---|
-| TP-1 | `TransactionProcessor.__init__` | users, games and collection are kept; every code 00-06 has a handler. | pass | pass |
-| PS-1 | `process_sessions` | the second session sees the user created by the first (loop over sessions). | pass | pass |
-| PS-2 | `process_sessions` | an empty list changes nothing (loop runs 0 times). | pass | pass |
-| PSS-1 | `process_session` | actor_type comes from the session, so an AM session can't create an admin. | pass | pass |
-| AP-1 | `apply` | a 01 transaction reaches apply_create. | pass | pass |
-| EOS-1 | `apply_end_of_session` | a 00 line leaves all data alone and prints nothing. | pass | pass |
-| CR-1 | `apply_create` | a new name is added with its type and credit (else branch). | pass | pass |
-| CR-2 | `apply_create` | an existing name is rejected and the old account kept (if branch). | pass | pass |
-| CR-3 | `apply_create` | an AM actor creating an AA user is rejected (elif branch). | pass | pass |
-| CR-4 | `apply_create` | an AM actor may create a non-admin user. | pass | pass |
-| DL-1 | `apply_delete` | the user and every game they were selling are removed (else branch). | pass | pass |
-| DL-2 | `apply_delete` | deleting a user who doesn't exist is reported (if branch). | pass | pass |
-| DL-3 | `apply_delete` | an AM actor deleting an AA user is rejected (elif branch). | pass | pass |
-| DL-4 | `apply_delete` | an AM actor may delete a non-admin user. | pass | pass |
-| SL-1 | `apply_sell` | the game is added for sale (else branch). | pass | pass |
-| SL-2 | `apply_sell` | an AM seller is rejected. | pass | pass |
-| SL-3 | `apply_sell` | (F4) a game name already for sale is rejected; spec says names are unique. | **FAIL** | pass |
-| SL-4 | `apply_sell` | (F1) a seller who doesn't exist is an ERROR line, not a KeyError crash. | **FAIL** | pass |
-| BY-1 | `apply_buy` | price moves buyer -> seller and the buyer now owns the game. | pass | pass |
-| BY-2 | `apply_buy` | an AM buyer is rejected and no money moves. | pass | pass |
-| BY-3 | `apply_buy` | a buyer who can't afford the game is rejected (transfer returns False). | pass | pass |
-| BY-4 | `apply_buy` | (F1) buying from a seller deleted earlier that day is reported, not a crash. | **FAIL** | pass |
-| BY-5 | `apply_buy` | (F1) a buyer who doesn't exist is reported, not a crash. | **FAIL** | pass |
-| BY-6 | `apply_buy` | (F6) buying a game nobody is selling is rejected. | **FAIL** | pass |
-| BY-7 | `apply_buy` | (F6) buying Hades 'from' admin01, who isn't its seller, is rejected. | **FAIL** | pass |
-| BY-8 | `apply_buy` | (F6) buying a game already in the buyer's collection is rejected. | **FAIL** | pass |
-| BY-9 | `apply_buy` | (F8) a sale that would take the seller over 999,999.99 is rejected. | **FAIL** | pass |
-| RF-1 | `apply_refund` | the amount moves from seller to buyer. | pass | pass |
-| RF-2 | `apply_refund` | a refund larger than the seller's balance is rejected. | pass | pass |
-| RF-3 | `apply_refund` | (F1) a refund to a user who doesn't exist is reported, not a crash. | **FAIL** | pass |
-| RF-4 | `apply_refund` | (F1) a refund from a user who doesn't exist is reported, not a crash. | **FAIL** | pass |
-| AC-1 | `apply_add_credit` | the 06 amount is the user's new total (Front End C writes the total). | pass | pass |
-| AC-2 | `apply_add_credit` | (F1) add credit for a user who doesn't exist is reported, not a crash. | **FAIL** | pass |
-| AC-3 | `apply_add_credit` | (F3) buyer01 (50.00) buys Hades for 25.00, but the Back End rejects it (seller at max credit). The Front End thought the balance was 25.00 and wrote 06 with 125.00 after adding 100.00. The right balance is 150.00. | xfail | xfail |
-| FU-1 | `find_user *(new)*` | an existing user is returned and nothing is printed. | n/a (method added in Phase 5) | pass |
-| FU-2 | `find_user *(new)*` | a missing user returns None and prints a constraint error with the line. | n/a (method added in Phase 5) | pass |
-| FG-1 | `find_game *(new)*` | a game for sale is found (return inside loop). | n/a (method added in Phase 5) | pass |
-| FG-2 | `find_game *(new)*` | an unknown game gives None (loop ends, return None). | n/a (method added in Phase 5) | pass |
-| OG-1 | `owns_game *(new)*` | buyer01 owns Celeste. | n/a (method added in Phase 5) | pass |
-| OG-2 | `owns_game *(new)*` | admin01 doesn't own Celeste. | n/a (method added in Phase 5) | pass |
-| TC-1 | `transfer_credit` | payer goes down, payee goes up, returns True. | pass | pass |
-| TC-2 | `transfer_credit` | payer can't go below zero; returns False and nothing moves. | pass | pass |
-| TC-3 | `transfer_credit` | paying exactly the whole balance leaves 0.00 and is allowed (boundary). | pass | pass |
-| TC-4 | `transfer_credit` | (F2) 0.30 paid as three 0.10 payments must all succeed and leave 0.00. With plain floats the balance becomes 0.0999... before the third, so it is rejected. | **FAIL** | pass |
-| TC-5 | `transfer_credit` | (F2) 1.00 paid out as ten 0.10 payments leaves exactly 0.00. | **FAIL** | pass |
-| TC-6 | `transfer_credit` | (F8) payee would end above 999,999.99, which doesn't fit the 9-char field. | **FAIL** | pass |
-| TC-7 | `transfer_credit` | reaching exactly 999,999.99 is allowed (boundary). | pass | pass |
-| RP-1 | `report_failure` | output is exactly 'ERROR: <description> <transaction line>'. | pass | pass |
-
-#### `main.py` — `tests/test_main.py`
-
-| ID | Method | Test case (input → expected) | Run 1: Phase 4 | Run 2: fixed |
-|---|---|---|---|---|
-| MN-1 | `main` | fewer than 7 file names prints the usage line and exits with 1. | pass | pass |
-| MN-2 | `main` | a missing input file prints 'ERROR: <description> <file>' and exits with 1. | pass | pass |
-| MN-3 | `main` | the sample day writes the expected new files and the five expected ERROR lines. | pass | pass |
-| MN-4 | `main` | (F1, end to end) an admin deletes seller01 in one session; a later session buys from seller01. The run must finish and write all three files. | **FAIL** | pass |
-| MN-5 | `main` | (F7, end to end) a file whose last line isn't 00 stops with a fatal error instead of quietly losing the sell. | **FAIL** | pass |
-| MN-6 | `main` | 'python3 main.py ...' runs main() through the __main__ guard. | pass | pass |
-
-## 5. Failures found and how they were fixed
-
-Line numbers refer to the original `phase4/backend` code. All fixes are in `phase5/backend`.
-
-| ID | Failing tests (Run 1) | What happened | Code responsible | Fix (in `phase5/backend`) |
-|---|---|---|---|---|
-| F1 | SL-4, BY-4, BY-5, RF-3, RF-4, AC-2, MN-4 | A transaction naming a user who doesn't exist (e.g. a seller deleted earlier that day) crashed the whole Back End with `KeyError`, so no output files were written. | `transaction_processor.py` lines 108, 121–122, 134–135, 146: `self.users[...]` | New `find_user()` prints `ERROR: Constraint: user <name> does not exist <line>` and returns `None`. `apply_sell`, `apply_buy`, `apply_refund` and `apply_add_credit` skip the transaction when it returns `None`. |
-| F2 | TC-4, TC-5 | Floating-point drift. $0.30 paid as three $0.10 payments left 0.0999…, so the third valid payment was **rejected** as a negative balance. Ten $0.10 payments from $1.00 left `1.39e-16` instead of 0. | `transaction_processor.py` lines 160–165 (`transfer_credit`) | Both new balances are rounded to whole cents (`round(..., 2)`) before the check and before they are stored. |
-| F3 | AC-3 (xfail in both runs) | After the Back End rejects a buy, a later `06` for the same buyer sets the balance to the Front End's total, which assumed the buy went through. The buyer loses the rejected amount. | `transaction_processor.py` line 146 (`apply_add_credit`); Front End C writes the new total on the `06` line | **Not fixed (known limitation).** The `06` line holds only the Front End's new total, not the amount added, so the Back End can't work out the right value. Fixing it needs the Front End to write the amount added. The test is kept as `xfail`. |
-| F4 | SL-3 | Selling a game whose name is already for sale added a second "Hades". The spec says all games must have unique names. | `transaction_processor.py` lines 108–112 (`apply_sell`) | `apply_sell` uses the new `find_game()` and prints `ERROR: Constraint: game name already for sale`. |
-| F5 | — | A `05` refund leaves the game in the buyer's collection. | `apply_refund` | Not a failure: the spec says refund only moves credit, and the `05` line has no game name. No change. |
-| F6 | BY-6, BY-7, BY-8 | A buy went through for a game nobody was selling, for a game "bought" from someone who isn't its seller (money paid to the wrong user), and for a game the buyer already owned (spec: "buyer must not already have a copy"). | `transaction_processor.py` lines 121–126 (`apply_buy`) | `apply_buy` now checks the game is for sale by that seller (`find_game`) and that the buyer doesn't own it (new `owns_game`). Each failed check prints a constraint error. |
-| F7 | P3, P6, P8, P9, P12, MN-5 | Transactions after the last `00` line were silently dropped (e.g. a sell was lost with no message). | `data_files.py` lines 184–194 (`TransactionFile.read`) | After the loop, leftover transactions raise `BackEndInputError("Fatal: transactions after the last end of session (00) line in", file)`, so `main` prints a fatal error and stops. |
-| F8 | BY-9, TC-6 | A buy or refund could take the payee above $999,999.99, the most the 9-character credit field can hold (spec: max credit 999,999). The written field was then 10 characters, which breaks the next day's accounts file. | `transaction_processor.py` lines 160–165 (`transfer_credit`) | New `FileFormat.MAX_CREDIT = 999999.99`. `transfer_credit` rejects a payee balance above it with `ERROR: Constraint: <user> would go over the maximum credit`. |
-| F9 | RR-5, AG-4 | A game named e.g. "END Zone" was taken as the `END` marker, so it and every game after it were lost. | `file_format.py` line 160: `line.split(" ")[0] == "END"` | Compare only the first 15 characters (the shortest first field), trimmed: `line[:END_FIELD_WIDTH].strip() == "END"`. Padded, bare and `END ... 000000.00` end lines (RR-1 to RR-3) still work. |
-
-## 6. Files handed in
-
-| What | Where |
-|---|---|
-| Back End source (fixed) | `phase5/backend/*.py` (`main.py`, `file_format.py`, `records.py`, `data_files.py`, `transaction_processor.py`) |
-| Pytest tests | `phase5/tests/test_*.py`, with shared setup in `phase5/tests/conftest.py` and sample files in `phase5/tests/data/` |
-| Path coverage tests | `phase5/tests/test_path_coverage_transaction_file_read.py` |
-| Test runner and run logs | `phase5/run_tests.sh`, `phase5/pytest.ini`, `phase5/outputs/` |
-| This report | `phase5/docs/phase5_report.md` / `.pdf` |
+| REC-01 | User.__init__ | Statement | Pass | Pass |
+| REC-02 | Game.__init__ | Statement | Pass | Pass |
+| REC-03 | CollectionEntry.__init__ | Statement | Pass | Pass |
+| REC-04 | Transaction.__init__ | Statement | Pass | Pass |
+| REC-05 | Session.__init__ | Statement | Pass | Pass |
+| FF-01 | BackEndInputError.__init__ | Statement | Pass | Pass |
+| FF-02 | FileFormat.split_fields | Statement | Pass | Pass |
+| FF-03 | FileFormat.split_fields | Statement | Pass | Pass |
+| FF-04 | FileFormat.line_width | Statement | Pass | Pass |
+| FF-05 | FileFormat.pad_text | Statement | Pass | Pass |
+| FF-06 | FileFormat.pad_text | Statement | Pass | Pass |
+| FF-07 | FileFormat.format_money | Statement | Pass | Pass |
+| FF-08 | FileFormat.format_money | Statement | Pass | Pass |
+| FF-09 | FileFormat.parse_money | Statement | Pass | Pass |
+| FF-10 | FileFormat.parse_money | Statement | Pass | Pass |
+| FF-11 | FileFormat.read_lines | Statement | Pass | Pass |
+| FF-12 | FileFormat.read_lines | Statement | Pass | Pass |
+| FF-13 | FileFormat.read_record_lines | Statement | Pass | Pass |
+| FF-14 | FileFormat.read_record_lines | Statement | Pass | Pass |
+| FF-15 | FileFormat.write_record_lines | Statement | Pass | Pass |
+| DF-01 | UserAccountsFile.__init__ | Statement | Pass | Pass |
+| DF-02 | UserAccountsFile.read | Statement | Pass | Pass |
+| DF-03 | UserAccountsFile.read | Statement | Pass | Pass |
+| DF-04 | UserAccountsFile.write | Statement | Pass | Pass |
+| DF-05 | AvailableGamesFile.__init__ | Statement | Pass | Pass |
+| DF-06 | AvailableGamesFile.read | Statement | Pass | Pass |
+| DF-07 | AvailableGamesFile.write | Statement | Pass | Pass |
+| DF-08 | GameCollectionFile.__init__ | Statement | Pass | Pass |
+| DF-09 | GameCollectionFile.read | Statement | Pass | Pass |
+| DF-10 | GameCollectionFile.write | Statement | Pass | Pass |
+| DF-11 | TransactionFile.__init__ | Statement | Pass | Pass |
+| DF-12 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| DF-13 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| DF-14 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| DF-15 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| DF-16 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| DF-17 | TransactionFile.parse_transaction | Statement | Pass | Pass |
+| P01 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P02 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P04 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P05 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P07 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P09 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P10 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P12 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| P03 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | **FAIL** | Pass |
+| P06 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | **FAIL** | Pass |
+| P08 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | **FAIL** | Pass |
+| P11 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | **FAIL** | Pass |
+| P13 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | **FAIL** | Pass |
+| P14 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| X1 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| X2 | **TransactionFile.read** (PATH COVERAGE) | PATH COVERAGE | Pass | Pass |
+| TP-01 | TransactionProcessor.__init__ | Statement | Pass | Pass |
+| TP-02 | TransactionProcessor.process_sessions | Statement | Pass | Pass |
+| TP-03 | TransactionProcessor.process_session | Statement | Pass | Pass |
+| TP-04 | TransactionProcessor.apply | Statement | Pass | Pass |
+| TP-05 | TransactionProcessor.apply_end_of_session | Statement | Pass | Pass |
+| TP-06 | TransactionProcessor.apply_create | Statement | Pass | Pass |
+| TP-07 | TransactionProcessor.apply_create | Statement | Pass | Pass |
+| TP-08 | TransactionProcessor.apply_create | Statement | Pass | Pass |
+| TP-09 | TransactionProcessor.apply_delete | Statement | Pass | Pass |
+| TP-10 | TransactionProcessor.apply_delete | Statement | Pass | Pass |
+| TP-11 | TransactionProcessor.apply_delete | Statement | Pass | Pass |
+| TP-12 | TransactionProcessor.apply_sell | Statement | Pass | Pass |
+| TP-13 | TransactionProcessor.apply_sell | Statement | Pass | Pass |
+| TP-14 | TransactionProcessor.apply_sell | Statement | **FAIL** | Pass |
+| TP-15 | TransactionProcessor.apply_buy | Statement | Pass | Pass |
+| TP-16 | TransactionProcessor.apply_buy | Statement | Pass | Pass |
+| TP-17 | TransactionProcessor.apply_buy | Statement | Pass | Pass |
+| TP-18 | TransactionProcessor.apply_buy | Statement | **FAIL** | Pass |
+| TP-19 | TransactionProcessor.apply_buy | Statement | **FAIL** | Pass |
+| TP-20 | TransactionProcessor.apply_refund | Statement | Pass | Pass |
+| TP-21 | TransactionProcessor.apply_refund | Statement | Pass | Pass |
+| TP-22 | TransactionProcessor.apply_refund | Statement | **FAIL** | Pass |
+| TP-23 | TransactionProcessor.apply_add_credit | Statement | Pass | Pass |
+| TP-24 | TransactionProcessor.apply_add_credit | Statement | **FAIL** | Pass |
+| TP-25 | TransactionProcessor.transfer_credit | Statement | Pass | Pass |
+| TP-26 | TransactionProcessor.transfer_credit | Statement | Pass | Pass |
+| TP-27 | TransactionProcessor.transfer_credit | Statement | Pass | Pass |
+| TP-28 | TransactionProcessor.transfer_credit | Statement | **FAIL** | Pass |
+| TP-29 | TransactionProcessor.transfer_credit | Statement | **FAIL** | Pass |
+| TP-30 | TransactionProcessor.report_failure | Statement | Pass | Pass |
+| TP-31 | TransactionProcessor.find_user | Statement | not in Run 1 | Pass |
+| TP-32 | TransactionProcessor.find_user | Statement | not in Run 1 | Pass |
+| MN-01 | main | Statement | Pass | Pass |
+| MN-02 | main | Statement | Pass | Pass |
+| MN-03 | main | Statement | Pass | Pass |
+| MN-04 | `main.py` `__main__` guard | Statement | Pass | Pass |

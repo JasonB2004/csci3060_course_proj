@@ -1,32 +1,45 @@
-"""Statement-coverage unit tests for records.py (one constructor per class, no branches)."""
+"""Statement coverage for records.py.
+
+Every method here is straight-line code (no branches or loops), so one
+test per method executes every statement.
+"""
 
 from records import CollectionEntry, Game, Session, Transaction, User
+from conftest import make_txn
 
 
 class TestUserInit:
-    def test_u1_stores_fields(self):
-        """U-1: username, type and credit are stored."""
+    """Method: User.__init__ (statement coverage)."""
+
+    def test_rec_01_stores_fields(self):
+        """REC-01: all three fields are stored as given."""
         user = User("admin01", "AA", 500.0)
         assert (user.username, user.user_type, user.credit) == ("admin01", "AA", 500.0)
 
 
 class TestGameInit:
-    def test_g1_stores_fields(self):
-        """G-1: name, seller and price are stored."""
-        game = Game("Hades", "seller01", 24.99)
-        assert (game.name, game.seller, game.price) == ("Hades", "seller01", 24.99)
+    """Method: Game.__init__ (statement coverage)."""
+
+    def test_rec_02_stores_fields(self):
+        """REC-02: name, seller and price are stored as given."""
+        game = Game("Celeste", "seller01", 19.99)
+        assert (game.name, game.seller, game.price) == ("Celeste", "seller01", 19.99)
 
 
 class TestCollectionEntryInit:
-    def test_ce1_stores_fields(self):
-        """CE-1: game name and owner are stored."""
-        entry = CollectionEntry("Hades", "buyer01")
-        assert (entry.game_name, entry.owner) == ("Hades", "buyer01")
+    """Method: CollectionEntry.__init__ (statement coverage)."""
+
+    def test_rec_03_stores_fields(self):
+        """REC-03: game name and owner are stored as given."""
+        entry = CollectionEntry("Hades", "admin01")
+        assert (entry.game_name, entry.owner) == ("Hades", "admin01")
 
 
 class TestTransactionInit:
-    def test_t1_code_and_line_kept_other_fields_empty(self):
-        """T-1: code and line are stored; every other field starts empty."""
+    """Method: Transaction.__init__ (statement coverage)."""
+
+    def test_rec_04_code_line_and_empty_defaults(self):
+        """REC-04: code and line are stored; every other field starts empty."""
         transaction = Transaction("04", "04 some line")
         assert transaction.code == "04"
         assert transaction.line == "04 some line"
@@ -36,11 +49,12 @@ class TestTransactionInit:
 
 
 class TestSessionInit:
-    def test_s1_actor_type_comes_from_closing_00_line(self):
-        """S-1: the session keeps its transactions and takes actor_type from the last one."""
-        first = Transaction("03", "03 ...")
-        closing = Transaction("00", "00 ...")
-        closing.user_type = "AM"
-        session = Session([first, closing])
-        assert session.transactions == [first, closing]
+    """Method: Session.__init__ (statement coverage)."""
+
+    def test_rec_05_actor_type_from_closing_00(self):
+        """REC-05: actor_type is taken from the last (00) line of the session."""
+        sell = make_txn("03", game_name="Portal", seller="admin01", amount=25.0)
+        end = make_txn("00", username="manager01", user_type="AM")
+        session = Session([sell, end])
+        assert session.transactions == [sell, end]
         assert session.actor_type == "AM"

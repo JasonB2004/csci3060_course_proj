@@ -1,0 +1,132 @@
+diff -ru -x __pycache__ -x design.md -x sample_input -x sample_output ../../phase4/backend/data_files.py ./data_files.py
+--- ../../phase4/backend/data_files.py	2026-11-20 11:25:43.598148551 -0500
++++ ./data_files.py	2026-11-29 02:30:35.731626459 -0500
+@@ -179,7 +179,8 @@
+             list[Session]: the sessions, in the order the Front End wrote them.
+ 
+         Raises:
+-            BackEndInputError: if the file is missing or a line has an unknown code.
++            BackEndInputError: if the file is missing, a line has an unknown code,
++                or transactions follow the last 00 line (the file must end with one).
+         """
+         sessions = []
+         session_transactions = []
+@@ -191,6 +192,9 @@
+             if transaction.code == FileFormat.END_OF_SESSION_CODE:
+                 sessions.append(Session(session_transactions))
+                 session_transactions = []
++        if session_transactions:
++            raise BackEndInputError("Fatal: transactions after the last 00 line in",
++                                    self.file_path)
+         return sessions
+ 
+     def parse_transaction(self, line):
+diff -ru -x __pycache__ -x design.md -x sample_input -x sample_output ../../phase4/backend/file_format.py ./file_format.py
+--- ../../phase4/backend/file_format.py	2026-11-20 11:25:43.610492004 -0500
++++ ./file_format.py	2026-11-29 02:30:35.731773448 -0500
+@@ -37,6 +37,8 @@
+     FIELD_SEPARATOR = " "
+     END_MARKER = "END"
+ 
++    MAX_CREDIT = 999999.99
++
+     ADMIN_TYPE = "AA"
+     ACCOUNT_MANAGER_TYPE = "AM"
+ 
+diff -ru -x __pycache__ -x design.md -x sample_input -x sample_output ../../phase4/backend/transaction_processor.py ./transaction_processor.py
+--- ../../phase4/backend/transaction_processor.py	2026-11-20 11:26:01.032644837 -0500
++++ ./transaction_processor.py	2026-11-29 02:30:35.733810200 -0500
+@@ -105,7 +105,9 @@
+         Args:
+             transaction (Transaction): the 03 transaction (game_name, seller, amount).
+         """
+-        seller = self.users[transaction.seller]
++        seller = self.find_user(transaction.seller, transaction)
++        if seller is None:
++            return
+         if seller.user_type == FileFormat.ACCOUNT_MANAGER_TYPE:
+             self.report_failure("Constraint: account manager cannot sell", transaction)
+         else:
+@@ -118,8 +120,10 @@
+         Args:
+             transaction (Transaction): the 04 transaction (game_name, seller, buyer, amount).
+         """
+-        buyer = self.users[transaction.buyer]
+-        seller = self.users[transaction.seller]
++        buyer = self.find_user(transaction.buyer, transaction)
++        seller = self.find_user(transaction.seller, transaction)
++        if buyer is None or seller is None:
++            return
+         if buyer.user_type == FileFormat.ACCOUNT_MANAGER_TYPE:
+             self.report_failure("Constraint: account manager cannot buy", transaction)
+         elif self.transfer_credit(buyer, seller, transaction.amount, transaction):
+@@ -131,8 +135,10 @@
+         Args:
+             transaction (Transaction): the 05 transaction (buyer, seller, amount).
+         """
+-        buyer = self.users[transaction.buyer]
+-        seller = self.users[transaction.seller]
++        buyer = self.find_user(transaction.buyer, transaction)
++        seller = self.find_user(transaction.seller, transaction)
++        if buyer is None or seller is None:
++            return
+         self.transfer_credit(seller, buyer, transaction.amount, transaction)
+ 
+     def apply_add_credit(self, transaction):
+@@ -143,10 +149,32 @@
+         Args:
+             transaction (Transaction): the 06 transaction (username, amount = new total).
+         """
+-        self.users[transaction.username].credit = transaction.amount
++        user = self.find_user(transaction.username, transaction)
++        if user is not None:
++            user.credit = transaction.amount
++
++    def find_user(self, username, transaction):
++        """Look up a user named by a transaction, logging a failure if they don't exist.
++
++        A user can be missing when an earlier session deleted them the same day.
++
++        Args:
++            username (str): the user to find.
++            transaction (Transaction): the transaction being applied, for the error message.
++
++        Returns:
++            User | None: the user, or None if there is no such account.
++        """
++        user = self.users.get(username)
++        if user is None:
++            self.report_failure(f"Constraint: user {username} does not exist", transaction)
++        return user
+ 
+     def transfer_credit(self, payer, payee, amount, transaction):
+-        """Move an amount between two users, unless the payer's balance would go negative.
++        """Move an amount between two users, unless the payer's balance would go negative
++        or the payee's would go over the maximum credit.
++
++        Balances are rounded to the cent after each move so float error can't build up.
+ 
+         Args:
+             payer (User): the user the money comes from.
+@@ -157,12 +185,18 @@
+         Returns:
+             bool: True if the money moved, False if it was rejected.
+         """
+-        if payer.credit < amount:
++        payer_after = round(payer.credit - amount, 2)
++        payee_after = round(payee.credit + amount, 2)
++        if payer_after < 0:
+             self.report_failure(f"Constraint: {payer.username} would have a negative balance",
+                                 transaction)
+             return False
+-        payer.credit -= amount
+-        payee.credit += amount
++        if payee_after > FileFormat.MAX_CREDIT:
++            self.report_failure(f"Constraint: {payee.username} would exceed the maximum credit",
++                                transaction)
++            return False
++        payer.credit = payer_after
++        payee.credit = payee_after
+         return True
+ 
+     def report_failure(self, description, transaction):

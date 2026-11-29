@@ -36,26 +36,24 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 
 ## Phase 5 layout
 - `phase5/2026 CSCI3060U_phase5.docx.pdf` — the Phase 5 assignment handout
-- `phase5/backend/` — Back End source with the Phase 5 fixes (copied from `phase4/backend`), plus `sample_input/` for trying it by hand
+- `phase5/backend/` — Back End source with the Phase 5 fixes (copied from `phase4/backend`), plus `sample_input/` and `sample_output/` used by the `main` tests
 - `phase5/tests/test_<module>.py` — pytest unit tests, one class per method, giving statement coverage of every method
-- `phase5/tests/test_path_coverage_transaction_file_read.py` — path coverage tests for `TransactionFile.read` (paths P1–P14)
-- `phase5/tests/conftest.py` — shared setup: puts `backend/` on the import path, line builders and the `processor` fixture
-- `phase5/tests/data/` — sample old files, merged transaction file and the expected new files used by the `main` tests
-- `phase5/pytest.ini` — pytest settings (test folder, verbose output, strict xfail)
-- `phase5/run_tests.sh` — runs the tests and saves the results under `outputs/`
-- `phase5/outputs/run1_phase4_backend/` — Run 1: the tests on the original Phase 4 code (23 failures)
-- `phase5/outputs/run2_fixed_backend/` — Run 2: the tests on the fixed code (all pass, 100% statement and branch coverage)
-- `phase5/docs/phase5_report.md` — test report: test case tables, results of both runs and the failures table (PDF version alongside), plus `genai_disclosure.md`
+- `phase5/tests/test_transaction_file_read_paths.py` — path coverage tests for `TransactionFile.read` (paths P01–P14, X1, X2)
+- `phase5/tests/conftest.py` — shared fixtures and transaction-line builders
+- `phase5/pytest.ini` — pytest settings (puts `backend/` on the import path)
+- `phase5/docs/run1/`, `phase5/docs/run2/` — pytest output, JUnit XML and coverage for Run 1 (original Phase 4 code, 12 failures) and Run 2 (fixed code, all 89 pass, 100% statement and branch coverage)
+- `phase5/docs/fixes.diff` — the four fixes (F1–F4) against `phase4/backend`
+- `phase5/docs/Phase 5 Test Report.pdf` / `.docx` — test report (source `phase5_report.md`), plus the PyCharm screenshot and `genai_disclosure_phase5.md`
 
 ## Running the Phase 5 tests
 ```bash
 cd phase5
-pip install pytest pytest-cov
-./run_tests.sh            # Run 2: fixed Back End, with coverage report
-./run_tests.sh phase4     # Run 1: the same tests on phase4/backend
+pip install pytest coverage
+python3 -m pytest -v                                        # all tests
+python3 -m coverage run --branch --source=backend -m pytest && python3 -m coverage report -m
 ```
-In PyCharm, open the `phase5` folder, set the default test runner to pytest, then right-click
-`tests` → *Run 'pytest in tests'*.
+In PyCharm, open the `phase5` folder, mark `backend/` as a Sources Root, set the default test runner
+to pytest, then right-click `tests` → *Run 'pytest in tests'*.
 
 ## Building and running the Front End
 ```bash
