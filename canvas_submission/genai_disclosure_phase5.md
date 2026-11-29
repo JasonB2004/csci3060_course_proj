@@ -213,22 +213,3 @@ Phase 5 is done. The tests, the bug fixes and the test report are all in your lo
 3. Ask Jason to read the fixes in `phase5/backend/transaction_processor.py`, since he wrote the original code.
 
 To re-run the tests yourself, use `./run_tests.sh` in `phase5`. You'll need `pip install pytest pytest-cov` first, or use the virtual environment I created at `~/projects/.venv-csci3060`.
-
-### Prompt 3
-
-commit it
-
-### Response
-
-*[Bash: Check git identity, branch and status]*
-
-Git has no author name or email set up on this machine, so I need to know who the commit should be credited to.
-
-*[AskUserQuestion: AskUserQuestion]*
-
-They want the commit made as the GitHub account `emmxz`. I'll look up that account's public ID so I can use its GitHub noreply email, and check which account git's stored credentials belong to.
-
-*[Bash: Look up emmxz GitHub account and stored credential]*
-
-*[Bash: Refresh disclosure, set repo author, branch and stage]*
-
