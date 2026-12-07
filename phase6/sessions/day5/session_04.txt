@@ -1,0 +1,11 @@
+login
+acctmgr01
+refund
+carol
+erin
+Terraria
+9.99
+delete
+gina
+listaccounts
+logout

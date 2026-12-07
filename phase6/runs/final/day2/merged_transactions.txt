@@ -1,0 +1,15 @@
+06 dave            FS 000200.00
+00 admin01         AA 001000.00
+06 dave            FS 000100.00
+04 Celeste                    alice           dave            020.00
+00 dave            FS 000080.00
+03 Terraria                   erin            009.99
+00 erin            SS 000000.00
+04 Celeste                    alice           bob             020.00
+00 bob             BS 000215.00
+04 Celeste                    alice           bob             020.00
+00 bob             BS 000215.00
+02 frank           BS 000000.00
+06 carol           FS 000325.00
+00 acctmgr01       AM 000500.00
+00                    000000.00

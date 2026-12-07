@@ -1,0 +1,9 @@
+login
+dave
+sell
+Dead Cells
+19.99
+buy
+Hades II
+alice
+logout

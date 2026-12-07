@@ -1,0 +1,6 @@
+login
+acctmgr1
+addcredit
+40.00
+buystduser1
+logout

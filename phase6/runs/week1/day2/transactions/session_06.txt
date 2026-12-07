@@ -1,0 +1,3 @@
+02 frank           BS 000000.00
+06 carol           FS 000325.00
+00 acctmgr01       AM 000500.00

@@ -1,0 +1,6 @@
+login
+gina
+sell
+Hollow Knight
+15.00
+logout

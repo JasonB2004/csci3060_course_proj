@@ -1,0 +1,8 @@
+login
+bob
+buy
+Stardew Valley
+sam
+addcredit
+100.00
+logout

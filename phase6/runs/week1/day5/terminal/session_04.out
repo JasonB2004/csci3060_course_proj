@@ -1,0 +1,17 @@
+Enter username:
+Login successful, welcome acctmgr01 (account-manager).
+Enter buyer username:
+Enter seller username:
+Enter game name:
+Enter refund amount:
+Refunded $9.99 from erin to carol.
+Enter username to delete:
+User gina deleted.
+admin01 AA 1000.00
+acctmgr01 AM 500.00
+alice FS 257.50
+bob BS 302.50
+carol FS 325.00
+dave FS 80.00
+erin SS 500.00
+Logout successful.

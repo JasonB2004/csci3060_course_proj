@@ -9,7 +9,7 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 | 3. Front End Requirements Testing | Nov 7 | `phase3/` |
 | 4. Back End Rapid Prototype | Nov 20 | `phase4/` |
 | 5. Back End Unit Testing | Nov 30 | `phase5/` |
-| 6. Integration and Delivery | Dec 7 | |
+| 6. Integration and Delivery | Dec 7 | `phase6/` |
 
 ## Phase 1 layout
 - `phase1/tests/data/` — accounts, games and collection files every test starts from
@@ -44,6 +44,23 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 - `phase5/docs/run1/`, `phase5/docs/run2/` — pytest output, JUnit XML and coverage for Run 1 (original Phase 4 code, 12 failures) and Run 2 (fixed code, all 89 pass, 100% statement and branch coverage)
 - `phase5/docs/fixes.diff` — the four fixes (F1–F4) against `phase4/backend`
 - `phase5/docs/Phase 5 Test Report.pdf` / `.docx` — test report (source `phase5_report.md`), plus the PyCharm screenshot and `genai_disclosure_phase5.md`
+
+## Phase 6 layout
+- `phase6/2026 CSCI3060U_phase6.docx.pdf`: the Phase 6 assignment handout
+- `phase6/frontend/`: Front End C (copied from `phase4/frontend`), plus the new account manager tests in `frontend_transaction_tests/frontend_transactions/accountmanager/`
+- `phase6/backend/`: Back End from Phase 5, plus integration fixes D1 to D3; `phase6/tests/` + `pytest.ini` hold its unit tests (104, 100% statement and branch coverage)
+- `phase6/scripts/daily.sh`, `weekly.sh`: run one day / five days (Front End per session, then merge, then Back End); `check_files.py` checks the output file formats
+- `phase6/data/day0/`: starting files; `phase6/sessions/day1..day5/`: Front End input per session; `sessions/expected_flow.md`: expected result of each day
+- `phase6/runs/final/`: the submitted Weekly run; `runs/week1/` is the run before the integration fixes
+- `phase6/docs/`: integration report (source `phase6_report.md`, built by `build_report.sh`), saved test results, GenAI disclosure
+
+## Running Phase 6
+```bash
+cd phase6
+scripts/weekly.sh my_week                          # five days into runs/my_week/
+scripts/daily.sh sessions/day1 data/day0 out/day1  # one day
+python3 -m pytest -v                               # Back End tests
+```
 
 ## Running the Phase 5 tests
 ```bash

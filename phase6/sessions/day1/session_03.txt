@@ -1,0 +1,12 @@
+login
+alice
+sell
+Hades II
+30.00
+buy
+Hades II
+alice
+buy
+Stardew Valley
+sam
+logout

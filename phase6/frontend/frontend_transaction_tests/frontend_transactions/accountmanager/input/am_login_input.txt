@@ -1,0 +1,3 @@
+login
+acctmgr1
+logout

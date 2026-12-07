@@ -1,0 +1,6 @@
+login
+acctmgr1
+create
+newadmin61
+admin
+logout

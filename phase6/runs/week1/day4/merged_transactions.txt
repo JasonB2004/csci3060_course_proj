@@ -1,0 +1,11 @@
+02 sam             SS 000077.50
+00 admin01         AA 001000.00
+03 Hades III                  sam             035.00
+00 sam             SS 000077.50
+04 Stardew Valley             sam             bob             012.50
+06 bob             BS 000302.50
+00 bob             BS 000302.50
+01 gina            SS 000000.00
+06 dave            FS 000080.00
+00 acctmgr01       AM 000500.00
+00                    000000.00

@@ -1,0 +1,8 @@
+login
+sam
+sell
+Hades III
+35.00
+sell
+Celeste
+logout

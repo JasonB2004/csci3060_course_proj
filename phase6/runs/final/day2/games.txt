@@ -1,0 +1,6 @@
+Hollow Knight              sam             015.00
+Stardew Valley             sam             012.50
+Celeste                    alice           020.00
+Hades II                   alice           030.00
+Terraria                   erin            009.99
+END                                              

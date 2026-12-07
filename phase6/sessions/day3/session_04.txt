@@ -1,0 +1,7 @@
+login
+sam
+buy
+sell
+Hollow Knight Silksong
+40.00
+logout

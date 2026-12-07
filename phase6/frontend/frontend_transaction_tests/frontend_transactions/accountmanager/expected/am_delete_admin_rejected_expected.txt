@@ -1,0 +1,5 @@
+Enter username:
+Login successful, welcome acctmgr1 (account-manager).
+Enter username to delete:
+ERROR: Permission denied, account managers cannot delete admins.
+Logout successful.

@@ -1,0 +1,9 @@
+Enter username:
+Login successful, welcome acctmgr01 (account-manager).
+Enter new username:
+Enter user type (admin, full-standard, buy-standard, sell-standard, account-manager):
+User gina created.
+Enter amount to add:
+Enter username to credit:
+Added $30.00 credit to dave.
+Logout successful.

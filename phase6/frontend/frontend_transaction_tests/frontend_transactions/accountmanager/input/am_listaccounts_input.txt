@@ -1,0 +1,4 @@
+login
+acctmgr1
+listaccounts
+logout

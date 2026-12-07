@@ -1,0 +1,11 @@
+login
+admin01
+refund
+bob
+alice
+Celeste
+20.00
+addcredit
+500.00
+erin
+logout

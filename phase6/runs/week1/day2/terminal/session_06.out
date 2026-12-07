@@ -1,0 +1,10 @@
+Enter username:
+Login successful, welcome acctmgr01 (account-manager).
+Enter username to delete:
+User frank deleted.
+Enter username to delete:
+ERROR: Permission denied, account managers cannot delete admins.
+Enter amount to add:
+Enter username to credit:
+Added $25.00 credit to carol.
+Logout successful.

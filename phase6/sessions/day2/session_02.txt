@@ -1,0 +1,8 @@
+login
+dave
+addcredit
+100.00
+buy
+Celeste
+alice
+logout

@@ -1,0 +1,2 @@
+06 buystduser1     BS 000040.00
+00 acctmgr1        AM 000500.00

@@ -1,0 +1,10 @@
+login
+acctmgr01
+delete
+frank
+delete
+admin01
+addcredit
+25.00
+carol
+logout

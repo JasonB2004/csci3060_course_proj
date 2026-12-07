@@ -1,0 +1,9 @@
+login
+acctmgr01
+create
+gina
+sell-standard
+addcredit
+30.00
+dave
+logout

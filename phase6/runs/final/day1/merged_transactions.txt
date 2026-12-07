@@ -1,0 +1,12 @@
+01 dave            FS 000000.00
+01 erin            SS 000000.00
+06 bob             BS 000250.00
+00 admin01         AA 001000.00
+04 Hollow Knight              sam             bob             015.00
+00 bob             BS 000135.00
+03 Hades II                   alice           030.00
+04 Stardew Valley             sam             alice           012.50
+00 alice           FS 000187.50
+01 frank           BS 000000.00
+00 acctmgr01       AM 000500.00
+00                    000000.00

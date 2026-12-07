@@ -1,0 +1,6 @@
+Enter username:
+Login successful, welcome acctmgr1 (account-manager).
+Enter new username:
+Enter user type (admin, full-standard, buy-standard, sell-standard, account-manager):
+User newfs61 created.
+Logout successful.

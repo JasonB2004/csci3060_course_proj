@@ -1,0 +1,5 @@
+login
+acctmgr1
+delete
+fullstd02
+logout

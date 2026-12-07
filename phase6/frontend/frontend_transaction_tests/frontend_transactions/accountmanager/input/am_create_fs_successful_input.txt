@@ -1,0 +1,6 @@
+login
+acctmgr1
+create
+newfs61
+full-standard
+logout

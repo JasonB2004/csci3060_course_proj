@@ -1,0 +1,13 @@
+03 Hollow Knight              gina            015.00
+00 gina            SS 000000.00
+04 Dead Cells                 carol           alice           024.99
+00 alice           FS 000232.51
+06 erin            SS 000559.99
+00 erin            SS 000559.99
+05 carol           erin            000009.99
+02 gina            SS 000000.00
+00 acctmgr01       AM 000500.00
+06 bob             BS 000377.50
+01 henry           AA 000000.00
+00 admin01         AA 001000.00
+00                    000000.00

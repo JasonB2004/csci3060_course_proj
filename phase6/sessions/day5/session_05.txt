@@ -1,0 +1,9 @@
+login
+admin01
+addcredit
+75.00
+bob
+create
+henry
+admin
+logout

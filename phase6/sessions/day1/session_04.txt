@@ -1,0 +1,10 @@
+login
+acctmgr01
+create
+frank
+buy-standard
+create
+boss2
+admin
+buy
+logout

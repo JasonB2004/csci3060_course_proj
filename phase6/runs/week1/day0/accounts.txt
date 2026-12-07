@@ -1,0 +1,7 @@
+admin01         AA 001000.00
+acctmgr01       AM 000500.00
+alice           FS 000200.00
+bob             BS 000150.00
+sam             SS 000050.00
+carol           FS 000300.00
+END                         

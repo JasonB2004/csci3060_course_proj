@@ -1,0 +1,6 @@
+login
+bob
+buy
+Celeste
+alice
+logout

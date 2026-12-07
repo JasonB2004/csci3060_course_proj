@@ -1,0 +1,3 @@
+Enter username:
+Login successful, welcome acctmgr1 (account-manager).
+Logout successful.

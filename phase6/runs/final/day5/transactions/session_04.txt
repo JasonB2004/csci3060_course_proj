@@ -1,0 +1,3 @@
+05 carol           erin            000009.99
+02 gina            SS 000000.00
+00 acctmgr01       AM 000500.00
