@@ -1,3 +1,0 @@
-Hades                      admin01        
-Celeste                    newbie         
-END                                       

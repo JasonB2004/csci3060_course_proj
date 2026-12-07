@@ -1,7 +1,0 @@
-login
-admuser1
-create
-
-create
-sixteencharsuser
-logout

@@ -1,6 +1,0 @@
-login
-alice
-sell
-Hollow Knight
-9.99
-logout

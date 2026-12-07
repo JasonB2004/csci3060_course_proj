@@ -1,8 +1,0 @@
-login
-dave
-addcredit
-30
-sell
-Dave Game
-5.00
-logout

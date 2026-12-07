@@ -9,5 +9,3 @@ phase5/.coverage
 phase5/outputs/*/coverage_html/
 .pytest_cache/
 phase5/docs/export_genai_log.py
-phase6/frontend/distribution-system
-phase6/frontend/frontend_transaction_tests/actual/

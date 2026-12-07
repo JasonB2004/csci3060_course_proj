@@ -1,7 +1,0 @@
-Enter username:
-Login successful, welcome manager01 (account-manager).
-Enter username to delete:
-User sam deleted.
-Enter username to delete:
-ERROR: Permission denied, account managers cannot delete admins.
-Logout successful.

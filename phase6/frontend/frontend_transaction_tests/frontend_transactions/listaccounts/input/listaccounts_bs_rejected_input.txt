@@ -1,4 +1,0 @@
-login
-buystduser1
-listaccounts
-logout

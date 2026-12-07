@@ -1,7 +1,0 @@
-Stardew Valley             sam             015.00
-Hades                      alice           025.00
-Portal                     alice           020.00
-Terraria                   carol           010.99
-Hollow Knight              sam             014.99
-Hollow Knight              alice           009.99
-END                                              

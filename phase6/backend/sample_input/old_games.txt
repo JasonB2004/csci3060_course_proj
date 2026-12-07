@@ -1,3 +1,0 @@
-Celeste                    seller01        019.99
-Hades                      fulluser        024.99
-END                                              

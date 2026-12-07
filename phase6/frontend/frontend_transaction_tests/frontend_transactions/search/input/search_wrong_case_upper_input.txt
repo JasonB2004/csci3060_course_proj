@@ -1,5 +1,0 @@
-login
-buystduser1
-search
-GAME0
-logout

@@ -1,5 +1,0 @@
-login
-fullstduser1
-search
-
-logout

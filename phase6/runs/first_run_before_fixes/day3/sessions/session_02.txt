@@ -1,6 +1,0 @@
-login
-eve
-delete
-dave
-listaccounts
-logout

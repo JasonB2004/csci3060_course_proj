@@ -1,4 +1,0 @@
-Celeste                    bob            
-Hades                      bob            
-Stardew Valley             alice          
-END                                       

@@ -1,4 +1,0 @@
-login
-sellstduser1
-buy
-logout

@@ -9,7 +9,7 @@ Team: Group 35 — Jason Badwal, Emma Zhu
 | 3. Front End Requirements Testing | Nov 7 | `phase3/` |
 | 4. Back End Rapid Prototype | Nov 20 | `phase4/` |
 | 5. Back End Unit Testing | Nov 30 | `phase5/` |
-| 6. Integration and Delivery | Dec 7 | `phase6/` |
+| 6. Integration and Delivery | Dec 7 | |
 
 ## Phase 1 layout
 - `phase1/tests/data/` — accounts, games and collection files every test starts from
@@ -54,27 +54,6 @@ python3 -m coverage run --branch --source=backend -m pytest && python3 -m covera
 ```
 In PyCharm, open the `phase5` folder, mark `backend/` as a Sources Root, set the default test runner
 to pytest, then right-click `tests` → *Run 'pytest in tests'*.
-
-## Phase 6 layout
-- `phase6/frontend/` — Front End C source (from Phase 4, with the Account Manager update), plus its requirements tests in `frontend_transaction_tests/`
-- `phase6/backend/` — Back End source (final Phase 5 version, plus the Phase 6 integration fixes D1 and D2)
-- `phase6/daily.sh` — one day: runs the Front End once per session, merges the Daily Transaction Files, runs the Back End
-- `phase6/weekly.sh` — five days: runs `daily.sh` per day, each day starting from the previous day's files
-- `phase6/data/initial/` — day 1 accounts, available games and games collection files
-- `phase6/sessions/day1` … `day5/` — the session inputs (one file per Front End session)
-- `phase6/runs/final_week/dayN/` — each day's session inputs, Front End logs, transaction files, merged file, Back End log and new data files
-- `phase6/runs/first_run_before_fixes/` — the first week, before the integration fixes (evidence for the defect report)
-- `phase6/tests/` — Back End unit tests and Phase 6 integration tests (pytest)
-- `phase6/docs/` — integration defect report, user guide and assumptions (`phase6_report.md` and PDF), GenAI disclosure
-
-## Running Phase 6
-```bash
-cd phase6
-./weekly.sh                                   # five days, results in runs/week_<date_time>/
-./daily.sh sessions/day1 data/initial runs/my_day1   # one day (add -i to type one extra session yourself)
-python3 -m pytest -v                          # Back End + integration tests
-./frontend/frontend_transaction_tests/scripts/run_tests_and_comparison.sh   # Front End tests
-```
 
 ## Building and running the Front End
 ```bash
