@@ -1,0 +1,3 @@
+Stardew Valley             sam             015.00
+Hades                      alice           025.00
+END                                              

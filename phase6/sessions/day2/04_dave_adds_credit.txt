@@ -1,0 +1,6 @@
+login
+dave
+addcredit
+30
+sell
+logout

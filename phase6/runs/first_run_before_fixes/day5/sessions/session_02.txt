@@ -1,0 +1,10 @@
+login
+bob
+buy
+Stardew Valley
+sam
+buy
+Terraria
+carol
+list
+logout

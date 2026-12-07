@@ -1,0 +1,7 @@
+login
+manager01
+delete
+sam
+delete
+admin01
+logout

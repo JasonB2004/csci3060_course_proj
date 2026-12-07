@@ -1,0 +1,10 @@
+login
+alice
+buy
+Stardew Valley
+sam
+sell
+Portal
+20.00
+list
+logout

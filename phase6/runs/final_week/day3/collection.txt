@@ -1,0 +1,7 @@
+Celeste                    bob            
+Hades                      bob            
+Stardew Valley             alice          
+Portal                     carol          
+Terraria                   bob            
+Hollow Knight              bob            
+END                                       

@@ -1,0 +1,13 @@
+login
+admin01
+create
+carol
+full-standard
+create
+dave
+buy-standard
+addcredit
+100
+bob
+listaccounts
+logout

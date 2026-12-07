@@ -1,0 +1,7 @@
+login
+sam
+sell
+Hollow Knight
+14.99
+buy
+logout

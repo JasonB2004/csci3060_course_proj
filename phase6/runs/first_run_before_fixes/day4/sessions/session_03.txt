@@ -1,0 +1,8 @@
+login
+carol
+addcredit
+50
+buy
+Hades
+alice
+logout

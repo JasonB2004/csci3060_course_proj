@@ -1,0 +1,12 @@
+Enter username:
+Login successful, welcome eve (account-manager).
+Enter username to delete:
+User dave deleted.
+admin01 AA 1000.00
+manager01 AM 500.00
+alice FS 230.00
+bob BS 175.00
+sam SS 115.00
+carol FS 180.00
+eve AM 0.00
+Logout successful.

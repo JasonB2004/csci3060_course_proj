@@ -1,0 +1,12 @@
+login
+manager01
+create
+eve
+account-manager
+create
+boss
+admin
+addcredit
+50
+sam
+logout

@@ -1,0 +1,8 @@
+login
+alice
+sell
+Celeste Remastered
+30.00
+addcredit
+100
+logout

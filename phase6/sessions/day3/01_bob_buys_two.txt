@@ -1,0 +1,9 @@
+login
+bob
+buy
+Terraria
+carol
+buy
+Hollow Knight
+sam
+logout

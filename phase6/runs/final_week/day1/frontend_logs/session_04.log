@@ -1,0 +1,12 @@
+Enter username:
+Login successful, welcome manager01 (account-manager).
+Enter new username:
+Enter user type (admin, full-standard, buy-standard, sell-standard, account-manager):
+User eve created.
+Enter new username:
+Enter user type (admin, full-standard, buy-standard, sell-standard, account-manager):
+ERROR: Permission denied, account managers cannot create admins.
+Enter amount to add:
+Enter username to credit:
+Added $50.00 credit to sam.
+Logout successful.

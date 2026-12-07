@@ -1,0 +1,7 @@
+login
+admin01
+create
+frank
+sell-standard
+listaccounts
+logout
