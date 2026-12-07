@@ -7,7 +7,7 @@ subtitle: "Integration Defect Report, User Guide and Assumptions. Group 35: Jaso
 
 Phase 6 combines Front End C (the C++ front end we picked in Phase 4) with our Python Back End from Phase 5 into one working Digital Games Distribution System. The two programs stay separate and only share text files:
 
-- `scripts/daily.sh` runs one day. It runs the Front End once per transaction session, each time with the previous day's accounts, games and collection files, and saves each session's Daily Transaction File separately. Then it concatenates them into the Merged Daily Transaction File, which ends with an empty session (a single `00` line) as the requirements say. Finally it runs the Back End on the merged file to produce the new accounts, games and collection files.
+- `scripts/daily.sh` runs one day. The Front End runs once per transaction session. Each run reads the previous day's accounts, games and collection files and writes its own Daily Transaction File. The script joins these into the Merged Daily Transaction File and adds the empty session (a single `00` line) that the requirements put at the end. The Back End then reads the merged file and writes the next day's files.
 - `scripts/weekly.sh` runs `daily.sh` five times. Day 1 starts from `data/day0/`, and every later day starts from the files the previous day's Back End wrote. Each day has its own set of sessions (`sessions/day1/` to `sessions/day5/`, 23 sessions in total).
 
 The Front End source is a copy of `phase4/frontend/frontend_code` and was not changed in this phase. The Back End is the Phase 5 version (fixes F1 to F4) plus three new fixes for problems the Weekly run found (section 3). We added ten Front End tests for the account manager (AM) requirement change and fifteen Back End regression tests. All tests pass: 101 Front End tests (200 of 200 output checks) and 104 Back End tests with 100% statement and branch coverage (section 4).
@@ -67,7 +67,7 @@ scripts/daily.sh -i sessions/day1 data/day0 runs/test/day1     # plus one sessio
 | `backend.log` | Back End terminal output (failed constraint log) |
 | `accounts.txt`, `games.txt`, `collection.txt` | new Current User Accounts, Available Games and Game Collection files |
 
-Because the new files have the same names as the input files, one day's `out_dir` can be the next day's `in_dir`, which is how `weekly.sh` chains the days. The script stops with an error if an input file is missing, there are no sessions, or the Back End fails.
+Because the new files have the same names as the input files, one day's `out_dir` can be the next day's `in_dir`, which is how `weekly.sh` chains the days. The script stops with an error if an input file is missing or there are no session files. It also stops if the Back End exits with an error or doesn't write all three files.
 
 ## 2.4 Running the Front End by hand
 
@@ -112,11 +112,11 @@ The first Weekly run (`runs/week1/`) used the Phase 5 Back End unchanged. Day 1 
 | ID | Found in | Problem | Cause | What we did | Tests |
 |---|--------|--------------------|--------------------|-------------------------|------|
 | D1 | week1 day 2, sessions 01 and 02; day 4, session 03 | Credit added in one session wiped out credit changes made by earlier sessions the same day. dave ended day 2 with 80.00 instead of 280.00 (the admin's 200.00 was lost). On day 4, bob was charged 12.50 for a purchase the Back End had rejected. | Front End C writes the user's available credit after the addcredit on the `06` line, as the requirements' file format says. That total is based on the balance the session read at startup. The Back End set the balance to this total, so it overwrote changes from earlier sessions that day, and it also kept charges the Back End had rejected. | Fixed in `backend/transaction_processor.py`. For each session the Back End keeps the balances that session's Front End sees: the start-of-day balance, changed by the session's own `01`/`04`/`05`/`06` lines. The amount added is the `06` total minus that view, and it is added to the real balance. A result over 999,999.99 is logged and skipped. New methods: `front_end_credit`, `track_front_end_view`. | IT-01 to IT-12 |
-| D2 | week1 day 2, sessions 04 and 05 | bob bought Celeste in two sessions on the same day. He was charged twice, alice was paid twice, and the collection file got a duplicate Celeste/bob row (kept on days 2 to 5). | The Front End checks ownership against the previous night's collection file only, so the second session could not see the first purchase. The Back End had no ownership check. | Fixed: `apply_buy` rejects a purchase when the buyer already owns the game, logging `ERROR: Constraint: buyer already owns this game ...`. | IT-13 |
-| D3 | week1 day 3, sessions 02 and 03 | carol and dave both listed "Dead Cells" on the same day, so the games file had two games with the same name (days 3 to 5). Game names must be unique. | Each Front End session checks names against the previous night's games file and its own new sales only. The Back End had no check. | Fixed: `apply_sell` rejects a game whose name is already for sale, logging `ERROR: Constraint: game name already exists ...`. | IT-14, IT-15 |
-| D4 | week1 and final, day 3, session 01 | After the refund to bob for Celeste, Celeste is still in bob's collection the next day. Front End C asks for the game name and removes the game from bob's collection, but only for that session. | The `05` refund line in the requirements carries the buyer, the seller and the amount, but no game name. The Back End can't tell which game was refunded. | Not changed. Adding a field would break the file format the requirements define. Refund is treated as a credit transfer only (assumption 6). | none |
+| D2 | week1 day 2, sessions 04 and 05 | bob bought Celeste in two sessions on the same day. He was charged twice, alice was paid twice, and the collection file got a duplicate Celeste/bob row (kept on days 2 to 5). | The Front End checks ownership against the previous night's collection file only, so the second session could not see the first purchase. The Back End had no ownership check. | Fixed: `apply_buy` now rejects a purchase when the buyer already owns the game and logs `ERROR: Constraint: buyer already owns this game ...`. | IT-13 |
+| D3 | week1 day 3, sessions 02 and 03 | carol and dave both listed "Dead Cells" on the same day, so the games file had two games with the same name (days 3 to 5). Game names must be unique. | Each Front End session checks names against the previous night's games file and its own new sales only. The Back End had no check. | Fixed: `apply_sell` now rejects a game whose name is already for sale and logs `ERROR: Constraint: game name already exists ...`. | IT-14, IT-15 |
+| D4 | week1 and final, day 3, session 01 | After the refund to bob for Celeste, Celeste is still in bob's collection the next day. Front End C asks for the game name and removes the game from bob's collection, but only for that session. | The `05` refund line in the requirements has fields for the buyer, the seller and the amount, but none for the game. The Back End can't tell which game was refunded. | Not changed. Adding a field would break the file format the requirements define. Refund is treated as a credit transfer only (assumption 6). | none |
 
-After the fixes we ran both test suites again (section 4) and repeated the Weekly run as `runs/final/`. Every day of `runs/final/` matches `sessions/expected_flow.md`, `check_files.py` reports no problems for days 0 to 5, and the only Back End errors are the four expected ones:
+After the fixes we ran both test suites again (section 4) and repeated the Weekly run as `runs/final/`. Every day of that run matches `sessions/expected_flow.md` and passes `check_files.py`. The Back End logged four errors, all of them expected:
 
 | Day | Back End error (from `backend.log`) | Why it's expected |
 |----|--------------------------------------------|--------------------------|
@@ -161,8 +161,8 @@ The Back End already had tests for the AM rules from Phase 5 (TP-07, TP-10, TP-1
 
 These cover behaviour the client did not clarify. None of them contradicts the requirements, the phase handouts or the account manager clarification.
 
-1. Every transaction session is a separate run of the Front End, and it reads the previous day's three files when it starts. Changes made in one session (new users, new games, credit) are not visible to other sessions on the same day until the Back End has run.
-2. As a result, a user created today can log in only from the next day, and a game listed today can be bought only from the next day.
+1. Every transaction session is a separate run of the Front End, and it reads the previous day's three files when it starts. A change made in one session, such as a new user or added credit, is not visible to other sessions on the same day until the Back End has run.
+2. So a user created today can't log in until the next day, and nobody can buy a game listed today until the next day either.
 3. The credit field on a `06` (addcredit) line is the user's available credit after the credit was added, as the requirements' file format says ("CCCCCCCCC is the available credit"). The Back End works out the amount added from it (D1).
 4. The Merged Daily Transaction File ends with an empty session: one `00` line with a blank username and user type and zero credit. `daily.sh` adds it after the last session.
 5. Sessions in a day are merged and processed in file name order (`session_01`, `session_02`, ...).
@@ -170,7 +170,7 @@ These cover behaviour the client did not clarify. None of them contradicts the r
 7. Games are digital copies. Buying a game does not remove it from the Available Games File, and any number of users can buy it.
 8. Deleting a user removes the account and the user's games for sale, including games listed earlier the same day (day 5). Games the deleted user owns stay in the collection file, since the requirements only say to cancel the games for sale and remove the account.
 9. The Back End logs and skips, as failed constraints, any transaction that names a user deleted earlier the same day, a second purchase of a game the buyer already owns, and a second game with a name already for sale. Processing continues after each one.
-10. An account manager has every admin privilege except buying, selling, and creating or deleting AA accounts. The Back End checks these rules again using the user type on each session's closing `00` line.
+10. An account manager has admin privileges but can't buy or sell games, and can't create or delete AA accounts. The Back End checks these rules again with the user type from each session's closing `00` line.
 11. No account can hold more than 999,999.99 credit.
 12. Available Games File lines are 49 characters, as in the requirements' format line and Front End C (the requirements' constraint text says 42).
 13. Every session ends with `logout`, so every session's Daily Transaction File ends with a `00` line.
@@ -181,7 +181,7 @@ These cover behaviour the client did not clarify. None of them contradicts the r
 |---|---|---|---|---|
 | 1 | 4 | dave (FS), erin (SS) and frank (BS) created; bob +100.00 then −15.00; alice −12.50; sam +27.50 | Hades II (alice) added | Hollow Knight to bob, Stardew Valley to alice |
 | 2 | 6 | dave +200.00 +100.00 −20.00 = 280.00; bob −20.00; alice +40.00; carol +25.00; frank deleted by acctmgr01 | Terraria (erin) added | Celeste to dave and to bob (second Celeste purchase rejected) |
-| 3 | 4 | refund 20.00 alice → bob; erin +500.00 +9.99; carol −9.99; dave −30.00; alice +30.00 | Dead Cells (carol) and Hollow Knight Silksong (sam) added; dave's Dead Cells rejected | Terraria to carol, Hades II to dave |
+| 3 | 4 | refund of 20.00 from alice to bob; erin +500.00 +9.99; carol −9.99; dave −30.00; alice +30.00 | Dead Cells (carol) and Hollow Knight Silksong (sam) added; dave's Dead Cells rejected | Terraria to carol, Hades II to dave |
 | 4 | 4 | sam deleted; bob +100.00 (rejected buy not charged); gina (SS) created; dave +30.00 | sam's three games removed; sam's later sale rejected | none |
 | 5 | 5 | alice −24.99; carol +24.99 +9.99; erin +50.00 −9.99; gina deleted; bob +75.00; henry (AA) created | Hollow Knight (gina) added, then removed when gina was deleted | Dead Cells to alice |
 
@@ -189,7 +189,7 @@ Accounts after day 5: admin01 1000.00, acctmgr01 500.00, alice 212.51, bob 410.0
 
 # Appendix A. Session inputs and merged file for one Daily run (day 2)
 
-Day 2 is the busiest day of `runs/final/`: six sessions, covering probes A and B, an account manager session and three rejected transactions. The inputs are `sessions/day2/session_01.txt` to `session_06.txt`, and the merged file is `runs/final/day2/merged_transactions.txt`. Both are copied below exactly.
+We picked day 2 of `runs/final/` because it is the busiest day. Its six sessions include probes A and B and an account manager session, and three of their transactions get rejected. Below are the inputs (`sessions/day2/session_01.txt` to `session_06.txt`) and the merged file (`runs/final/day2/merged_transactions.txt`), copied exactly.
 
 **session_01.txt** (admin01)
 ```
@@ -282,4 +282,4 @@ The rejected transactions (erin selling Hollow Knight, acctmgr01 deleting admin0
 
 # Appendix B. Output files after each Daily run
 
-Each day's new files are in `runs/final/dayN/`, as `accounts.txt` (Current User Accounts File), `games.txt` (Available Games File) and `collection.txt` (Game Collection File), for N = 1 to 5. The starting files are in `runs/final/day0/`. The same fifteen files are in `Group35_Phase6_RunFiles.zip`, named `dayN_accounts.txt`, `dayN_games.txt` and `dayN_collection.txt`.
+The new files for day N (1 to 5) are in `runs/final/dayN/`: `accounts.txt` is the Current User Accounts File, `games.txt` the Available Games File and `collection.txt` the Game Collection File. The starting files are in `runs/final/day0/`. `Group35_Phase6_RunFiles.zip` has the same fifteen files under the names `dayN_accounts.txt`, `dayN_games.txt` and `dayN_collection.txt`.

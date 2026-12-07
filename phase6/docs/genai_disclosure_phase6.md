@@ -8,24 +8,6 @@ files, running the tests) are shown as one-line notes in italics.
 
 ## Session: Phase 6: plan and prompt list, integration (daily/weekly scripts), AM tests, defect fixes, report
 
-### Prompt 1
-
-help create a plan of action for how we will copy this and a list of detailed prompts that when excecuted will get me from what we have now in phase 5 to everything i need for phase 6: 
-
-<pasted_content id="76e2">
-Handout Link
-You will need to submit the following through Canvas:
-The source code of your front end, back end, and your Daily and Weekly scripts.
-A copy of the set of transaction session inputs for one run of your Daily script.
-A copy of the Merged Daily Transactions file from that same Daily run.
-Copies of the New Available Games Files, Games Collection Files, and Accounts files after each of the five Daily runs made by your Weekly script.
-An integration defect report giving a table of any new problems you uncovered while integrating and running the Digital Games Distribution System using your new Front End, and what you did about them.
-A user guide that provides your TA with instructions of how to run the scripts & the front and back ends. This can be in the same document as your defect report.
-A list of any assumptions made of functionalities not clarified by the client. These assumptions may not contradict any clarifications explicitly made by the client prior to the due date.
-Hand-ins must be completed electronically through Canvas by 8:00pm on the due date. Your electronic submission should include a document with your integration defect report and user guide (.doc, .pdf), and a separate zip file that contains the final version of your front end and back end code along with the scripts to run them (zip containing .sh, .cpp, .hpp, and python files). You must also have committed all files to your Github repository by the due date.
-If Generative AI was used in your project, you must also submit the complete history of prompts and responses pertaining to the work you submitted; otherwise, you must submit a distinct file containing a written statement promising that no Generative AI was used in this project phase. Submissions with neither of these will receive a grade of zero.
-</pasted_content id="76e2">
-
 **Claude:**
 
 Login expired · Please run /login
@@ -481,25 +463,3 @@ paste the **context header** above the first prompt.
 > GenAI PDF into `canvas_submission/`. Add a Phase 6 section to the repo `README.md` (like the Phase 5 one).
 > Update DEADLINES.md (Phase 6: files ready, still to do commit/push + Canvas). Finish with `git status`,
 > the exact list of files to upload to Canvas, and a suggested commit message. Don't commit.
-
-### After P8 (you)
-`git add phase6 canvas_submission README.md .gitignore && git commit && git push` in the team repo,
-upload the report PDF, both zips and the GenAI PDF to Canvas, and fill in the group feedback form if
-Phase 6 has one. Then tell me so DEADLINES.md gets set to `submitted`.
-
----
-
-## Verification (what "done" means)
-- Front end suite: all baseline + AM tests pass. `python3 -m pytest` in `phase6/`: all pass.
-- `weekly.sh final` runs clean. `check_files.py` passes for all 5 days. Every day matches `expected_flow.md`.
-- The back end ERROR lines in `runs/final/*/backend.log` are only the deliberately rejected transactions.
-- The fresh-unzip build + weekly run reproduces `runs/final` byte for byte.
-- The report contains a user guide, defect table, assumptions and appendices, and is a PDF in TNR 12.
-- The GenAI log covers every Phase 6 session. Everything is in `canvas_submission/`, and git status shows the
-  phase6 files ready to commit.
-
-## Notes
-- I skipped the separate design-agent pass because of the deadline. The exploration above covers the
-  code paths the prompts depend on.
-- Memory says the nested team repo is hands-off unless you ask. Running these prompts *is* you asking,
-  same as Phases 2/4/5. phase4/ and phase5/ themselves stay untouched.

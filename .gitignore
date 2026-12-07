@@ -12,3 +12,8 @@ phase5/docs/export_genai_log.py
 phase6/frontend/frontend_code/distribution-system
 phase6/docs/export_genai_log.py
 phase6/.coverage
+phase6/docs/Phase 6 Integration Report.docx
+phase6/docs/genai_disclosure_phase6.md
+phase6/docs/build_report.sh
+phase6/docs/build_genai.sh
+phase6/docs/phase6_report.md
